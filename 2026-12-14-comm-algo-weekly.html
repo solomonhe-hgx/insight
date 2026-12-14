@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通信库竞品周报 (2026-12-07 ~ 2026-12-13)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: #e2e8f0; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.1); }
+        .nav-tab { transition: all 0.2s ease; cursor: pointer; border-bottom: 3px solid transparent; }
+        .nav-tab:hover { background: rgba(148, 163, 184, 0.1); }
+        .nav-tab.active { border-bottom-color: #8b5cf6; background: rgba(139, 92, 246, 0.1); }
+        .module-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); transition: all 0.2s ease; }
+        .module-card:hover { border-color: rgba(139, 92, 246, 0.4); box-shadow: 0 4px 20px rgba(139, 92, 246, 0.15); }
+        .ref-link { color: #60a5fa; text-decoration: none; border-bottom: 1px dashed #60a5fa; transition: all 0.2s; font-size: 0.75rem; }
+        .ref-link:hover { color: #93c5fd; border-bottom-color: #93c5fd; }
+        .highlight-box { border-left: 4px solid #8b5cf6; background: rgba(139, 92, 246, 0.1); padding: 1rem 1.25rem; border-radius: 0 0.5rem 0.5rem 0; }
+        .section-block { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 2000px; } }
+        .badge-nccl { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-deepep { background: linear-gradient(135deg, #06b6d4, #0891b2); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-nvshmem { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-other { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-trend { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-new { background: #ef4444; color: white; font-size: 0.65rem; padding: 0.1rem 0.4rem; border-radius: 0.25rem; margin-left: 0.5rem; font-weight: 600; }
+        .badge-roadmap { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-size: 0.65rem; padding: 0.1rem 0.4rem; border-radius: 0.25rem; margin-left: 0.5rem; font-weight: 600; }
+        .badge-release { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-bug { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .metric-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .comparison-table th { background: rgba(139, 92, 246, 0.2); }
+        .comparison-table tr:hover { background: rgba(148, 163, 184, 0.05); }
+        .trend-card { background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(30, 41, 59, 0.5) 100%); border: 1px solid rgba(139, 92, 246, 0.3); }
+        h3 { font-size: 1.125rem; }
+        h4 { font-size: 1rem; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .expand-icon { transition: transform 0.3s ease; }
+        .expand-icon.rotated { transform: rotate(180deg); }
+        .detail-section { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .detail-section.expanded { max-height: 3000px; }
+
+        /* Feature detail styles */
+        .feature-expand-btn { cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 4px; font-size: 11px; flex-shrink: 0; }
+        .feature-expand-btn:hover { background: rgba(139, 92, 246, 0.15); }
+        .feature-expand-icon { transition: transform 0.3s ease; display: inline-block; font-size: 10px; }
+        .feature-expand-icon.expanded { transform: rotate(90deg); }
+        .feature-detail { animation: slideDown 0.3s ease-out; }
+        .feature-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; }
+    </style>
+</head>
+<body class="text-slate-200">
+
+    <header class="sticky top-0 z-50 glass-card border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-network-wired text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent">通信库竞品周报</h1>
+                        <p class="text-xs text-slate-400">2026-12-07 ~ 2026-12-13 | NCCL / DeepEP / NVSHMEM / RCCL / UCX / torchcomms</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <div class="metric-card px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500/10 to-purple-700/10 border border-purple-500/20">
+                        <div class="text-xs text-slate-400">追踪库数量</div>
+                        <div class="text-lg font-bold text-purple-400">9</div>
+                    </div>
+                    <div class="metric-card px-4 py-2 rounded-lg bg-gradient-to-r from-green-500/10 to-green-700/10 border border-green-500/20">
+                        <div class="text-xs text-slate-400">本周重大发布</div>
+                        <div class="text-lg font-bold text-green-400">1</div>
+                    </div>
+                    <div class="metric-card px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500/10 to-amber-700/10 border border-amber-500/20">
+                        <div class="text-xs text-slate-400">社区/生态动态</div>
+                        <div class="text-lg font-bold text-amber-400">8+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky top-[72px] z-40 glass-card border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-wrap gap-2 py-2 text-sm">
+                <button onclick="showTab('overview')" id="tab-overview" class="nav-tab active px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-chart-pie mr-2"></i>总览</button>
+                <button onclick="showTab('nccl')" id="tab-nccl" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-microchip mr-2"></i>NCCL</button>
+                <button onclick="showTab('deepep')" id="tab-deepep" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-bolt mr-2"></i>DeepEP</button>
+                <button onclick="showTab('nvshmem')" id="tab-nvshmem" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-memory mr-2"></i>NVSHMEM</button>
+                <button onclick="showTab('other')" id="tab-other" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-layer-group mr-2"></i>其他通信库</button>
+                <button onclick="showTab('comparison')" id="tab-comparison" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-balance-scale mr-2"></i>技术对比</button>
+                <button onclick="showTab('trends')" id="tab-trends" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>趋势展望</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 pb-12 mt-6 space-y-8">
+
+        <!-- ==================== OVERVIEW SECTION ==================== -->
+        <section id="overview" class="tab-content active section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-chart-pie text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-purple-400">本周总览 (2026-12-07 ~ 2026-12-13)</h2>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-purple-300 mb-4 flex items-center">
+                    <i class="fas fa-fire text-orange-400 mr-2"></i>本周要点速览
+                </h3>
+                <div class="space-y-4 text-sm">
+                    <div class="highlight-box">
+                        <div class="flex items-start gap-3">
+                            <span class="badge-nvshmem flex-shrink-0">NVSHMEM</span>
+                            <div class="flex-1">
+                                <strong class="text-amber-300">NVSHMEM v3.9.1-0 发布（12月7日）</strong>：NVIDIA Rubin GPU 支持、CUDA 13.5 兼容、预定义 CFT 团队、传输策略 API 预览、实验性 staged RDMA 传输、GDAKI CPU Free Flow、cuTile TileLib + NVSHMEM4Py 0.5.0、GPUNetIO 升级至 5.0.0 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="flex items-start gap-3">
+                            <span class="badge-nccl flex-shrink-0">NCCL</span>
+                            <div class="flex-1">
+                                <strong class="text-purple-300">NCCL 官方技术博客（12月9日）</strong>：《更快解决 NCCL 通信问题的运行时诊断》——详解 NCCL 2.32 主动诊断（ib_write_bw 带宽验证）与 RAS 诊断（PCIe ACS/ATS/IOMMU、GPU Xid / NVSwitch SXid 采集、NVLink 一致性、传输路径检测）<a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link ml-2">NVIDIA Blog</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="flex items-start gap-3">
+                            <span class="badge-nccl flex-shrink-0">NCCL</span>
+                            <div class="flex-1">
+                                <strong class="text-purple-300">arXiv 论文（12月7日）</strong>：首个 NCCL 形式化操作语义发表——147 个 litmus 测试、每测试最长 100 万次迭代，向 NVIDIA 提出 3 项 User Guide 修改提案，部分测试拟上游合入 NCCL Tests <a href="https://arxiv.org/abs/2612.12035" target="_blank" class="ref-link ml-2">arXiv 2612.12035</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="flex items-start gap-3">
+                            <span class="badge-deepep flex-shrink-0">DeepEP</span>
+                            <div class="flex-1">
+                                <strong class="text-cyan-300">两个性能/正确性 PR 提交（12月13日）</strong>：PR #860 Hopper NVLink combine 发送路径寄存器溢出清零（栈帧 64→40 字节，spill 28/40→0 字节，128 tokens 均匀路由 72.5→64µs）；PR #858 修复缓存 dispatch 布局不一致 bug（Issue #857）<a href="https://github.com/deepseek-ai/DeepEP/pull/860" target="_blank" class="ref-link ml-2">PR #860</a> <a href="https://github.com/deepseek-ai/DeepEP/pull/858" target="_blank" class="ref-link ml-2">PR #858</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="flex items-start gap-3">
+                            <span class="badge-deepep flex-shrink-0">DeepEP</span>
+                            <div class="flex-1">
+                                <strong class="text-cyan-300">昇腾生态进展</strong>：国泰海通研报披露 DeepEP 在昇腾 950 EP32 配置下 Dispatch 335-340 GB/s、Combine 320-324 GB/s（约为物理有效载荷上限的 90%-95%）；华为 FSDPTurbo 社区发起 DeepEP W8A8 MegaMoE + MoonEP 动态负载均衡接入 RFC <a href="https://hk.investing.com/news/stock-market-news/article-1794331" target="_blank" class="ref-link ml-2">国泰海通研报</a> <a href="https://gitcode.com/Ascend/FSDPTurbo/issues/193" target="_blank" class="ref-link ml-2">FSDPTurbo RFC</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="flex items-start gap-3">
+                            <span class="badge-other flex-shrink-0">RCCL</span>
+                            <div class="flex-1">
+                                <strong class="text-blue-300">RCCL 接收侧 PXN PR（12月11日）</strong>：ROCm/rocm-systems PR #18211 提交 opt-in 接收侧 PXN 中继（RCCL_PXN_RECV），网络接收 staging buffer 迁移至 NIC 邻近 GPU <a href="https://github.com/ROCm/rocm-systems/pull/18211" target="_blank" class="ref-link ml-2">PR #18211</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlight-box">
+                        <div class="flex items-start gap-3">
+                            <span class="badge-other flex-shrink-0">torchcomms</span>
+                            <div class="flex-1">
+                                <strong class="text-blue-300">torchcomms 仓库已归档（11月20日）</strong>：Meta 的 torchcomms（原 facebookincubator，现 meta-pytorch）仓库 11 月 20 日正式归档，10 月 27 日起 README 标记 deprecated、10 月 23 日 NCCLX 从 OSS 构建弃用——本周无新增动态，生态收缩信号值得记录 <a href="https://github.com/meta-pytorch/torchcomms" target="_blank" class="ref-link ml-2">GitHub 仓库</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-xl p-6">
+                <h3 class="font-semibold text-purple-300 mb-4 flex items-center">
+                    <i class="fas fa-bar-chart text-purple-400 mr-2"></i>本周更新活跃度
+                </h3>
+                <div class="h-72">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== NCCL SECTION ==================== -->
+        <section id="nccl" class="tab-content section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-microchip text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-purple-400">NCCL（NVIDIA Collective Communications Library）</h2>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-purple-300 mb-2 flex items-center">
+                    <i class="fas fa-rocket text-green-400 mr-2"></i>本周更新
+                </h3>
+                <p class="text-sm text-slate-400 mb-4">NCCL 本周<strong class="text-slate-300">无新版本发布</strong>（最新 Release 仍为 11月24日的 <a href="https://github.com/NVIDIA/nccl/releases/tag/v2.32.7-1" target="_blank" class="ref-link ml-1">v2.32.7-1</a> 与 12月2日的 NCCL4Py v0.7.0），但官方发布了重要的运维诊断技术博客，学术界发表了首个形式化语义论文。</p>
+
+                <div class="detail-section" id="nccl-blog">
+                    <div class="flex items-center justify-between cursor-pointer py-3 border-t border-slate-700/50" onclick="toggleDetail('nccl-blog-detail', event)">
+                        <h4 class="font-medium text-slate-300"><i class="fas fa-book text-purple-400 mr-2"></i>官方博客：运行时诊断详解（12月9日）<span class="badge-release ml-2">官方文档</span></h4>
+                        <i class="fas fa-chevron-down expand-icon text-slate-500"></i>
+                    </div>
+                    <div id="nccl-blog-detail" class="detail-section">
+                        <ul class="space-y-3 text-sm text-slate-400 p-2">
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span>主动诊断新增 <strong class="text-slate-300">ib_write_bw 带宽验证</strong>：初始化期间（NCCL_RUN_DIAGNOSTICS=1）覆盖同 NIC 与跨 NIC 路径，支持主显存与 GPU 显存 <a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link ml-2">NVIDIA Blog</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nccl-ibw')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nccl-ibw"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nccl-ibw" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>ib_write_bw 主动带宽验证 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>多机训练中某个 NIC 被其他进程占用或链路降速时，NCCL 集合通信只会表现为"整体变慢"，用户无法定位是哪张卡、哪块网卡的问题——错误发生在通信开始之前，事后排查要靠逐节点手工跑 iperf/ib_write_bw。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>在通信器初始化阶段（NCCL_RUN_DIAGNOSTICS=1 时同步执行、任何 NCCL 流量之前），由 NCCL 自身调用 ib_write_bw 工具对同 NIC 和跨 NIC 路径做真实 RDMA 写带宽测量，并同时覆盖主显存与 GPU 显存两种内存路径，从而把"网络侧健康检查"内置到库的启动流程中。诊断仅输出信息（[OK]/[INFO] 标记），不会中止通信器创建。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>怀疑特定节点网卡繁忙或降速、跨 NIC 路径（GPU 不在 NIC 邻近）性能异常、新集群交付验收；博客示例中它成功定位了两节点作业中一个 NIC 被外部进程占用导致的具体 rank。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span>RAS 诊断新增 <strong class="text-slate-300">PCIe 配置检查</strong>（ACS / ATS / IOMMU），这些设置是 GPUDirect RDMA 性能的前提 <a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link ml-2">NVIDIA Blog</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nccl-pcie')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nccl-pcie"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nccl-pcie" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>PCIe ACS/ATS/IOMMU 配置检查 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>ACS（访问控制服务）开启会让 P2P 流量绕经根复合体、ATS/IOMMU 配置错误会阻断或减速 GPUDirect RDMA——这些 BIOS/内核级配置偏离不会报错，只会让通信带宽悄悄掉一个数量级。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>RAS 诊断运行在每个 NCCL 进程内建的 RAS 子系统中，异步跨 rank 比较 PCIe 拓扑与配置清单，不需要触碰作业数据路径；发现某节点配置与其他 rank 不一致时给出 [INFO] 提示。博客案例：一台重镜像节点的陈旧 /etc/nccl.conf 使其回退到慢速 NIC，造成 30% 的作业性能损失，RAS 诊断直接定位到该节点。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>长期运行的大型训练作业（无需中断即可用 ncclras -D 按需查询）、大规模集群中排查"个别节点配置漂移"、SLURM/K8s 环境节点重装后的配置回归。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span>RAS 诊断新增 <strong class="text-slate-300">GPU Xid / NVSwitch SXid 采集</strong>（带主机归属与预定义修复类别）与 <strong class="text-slate-300">驱动版本一致性检查</strong> <a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link ml-2">NVIDIA Blog</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nccl-xid')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nccl-xid"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nccl-xid" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>Xid/SXid 采集与驱动一致性检查 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>GPU 硬件级故障（Xid 错误码）与 NVSwitch 故障（SXid）散落在各节点内核日志里，训练作业看到的只是"NCCL 挂起或报错"；上千卡集群中人工 grep 内核日志定位到具体 rank 几乎不可行。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>RAS 子系统周期性采集 GPU Xid 与 NVSwitch SXid 事件并做主机归属（host attribution）映射，按预定义的"修复类别"归类；同时对所有 rank 的 NVIDIA 驱动版本做一致性比对（需要内核日志特权访问）。诊断异步运行于数据路径之外，可对正在运行的作业用一条 ncclras -D 命令按需查询。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>上百至千卡规模集群的硬件故障巡检、通信挂起（hang）后的事后取证、驱动升级后部分节点遗漏更新的发现。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span>RAS 诊断新增 <strong class="text-slate-300">NVLink 链路数/链路速率一致性验证</strong> 与 <strong class="text-slate-300">传输路径检测</strong>（报告 GPU 间实际使用 NVLink/PCIe/网络及各路径涉及 rank）<a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link ml-2">NVIDIA Blog</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nccl-path')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nccl-path"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nccl-path" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>NVLink 一致性与传输路径检测 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>NVLink 某条链路 training 降速或数量不一致时，NCCL 的拓扑探测可能静默回退到 PCIe，带宽从 ~900 GB/s 级降到 ~25 GB/s 级，用户只能观察到 AllReduce 变慢而不知原因。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>基于 2.31 引入的 NVLink 操作状态检查扩展：RAS 跨 rank 比较每 GPU 的 NVLink 链路数量与协商速率是否一致；传输路径检测则枚举 NCCL 实际为每对 GPU 选择的路径类型（NVLink、PCIe、C2C 或网络）及涉及的 rank，直接暴露"从 NVLink 悄无声息回退到 PCIe"这类问题。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>NVSwitch 机型（H100/H200/B200 NVL72 等）链路质量巡检、新节点上架后拓扑验证、通信带宽不达预期时的第一轮排查。</div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="detail-section" id="nccl-arxiv">
+                    <div class="flex items-center justify-between cursor-pointer py-3 border-t border-slate-700/50" onclick="toggleDetail('nccl-arxiv-detail', event)">
+                        <h4 class="font-medium text-slate-300"><i class="fas fa-file-alt text-purple-400 mr-2"></i>论文：首个 NCCL 形式化操作语义（12月7日提交 arXiv）<span class="badge-release ml-2">学术论文</span></h4>
+                        <i class="fas fa-chevron-down expand-icon text-slate-500"></i>
+                    </div>
+                    <div id="nccl-arxiv-detail" class="detail-section">
+                        <ul class="space-y-3 text-sm text-slate-400 p-2">
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-flask text-purple-500 mt-1 flex-shrink-0"></i>
+                                    <span>帝国理工团队（Stupple / Donaldson / Raad）发表 <strong class="text-slate-300">"Making Sense of NCCL: An Operational Semantics for NVIDIA's Collective Communications Library"</strong>：147 个 litmus 测试、每个最长 100 万次迭代验证，提出 NCCL 并发语义的首个形式化模型 <a href="https://arxiv.org/abs/2612.12035" target="_blank" class="ref-link ml-2">arXiv 2612.12035</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nccl-sem')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nccl-sem"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nccl-sem" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>NCCL 操作语义形式化 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>NCCL 的并发语义长期缺乏文档：通信调用、CUDA 流与 NCCL command group 之间的交互即使小程序也难以推理，容易出现死锁和未定义行为——尤其在多线程、多通信器的复杂使用下。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>研究结合文档精读、实证测试与 NVIDIA 工程师讨论迭代构建操作语义模型：描述跨 rank 的调用如何匹配成通信操作、操作间的顺序保证、command group 提供的隐式同步。147 个 litmus 测试分别探测调用匹配、排序、同步与缓冲区别名问题，用支持主机线程/GPU/流/通信器可变配置的测试框架执行（每个最长 100 万次迭代，崩溃挂起时检查点重启），以实测结果反向修正模型。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>分布式训练框架开发者（避免错误并发使用 NCCL）、验证工具构建者（以 litmus 测试作为回归基准）；论文暴露了集合匹配需求的歧义，提出 3 项 NCCL User Guide 修改（NVIDIA 正在评估），部分 litmus 测试已提交拟合入 NCCL Tests 上游。</div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-xl p-6">
+                <h3 class="font-semibold text-purple-300 mb-3 flex items-center">
+                    <i class="fas fa-comments text-amber-400 mr-2"></i>社区热点与未来方向
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-purple-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">版本节奏观察</strong>：本周无新 Release；2.32.x 系列自 9月17日（2.32.3）以来已迭代 3 个补丁版本，节奏约为 2-3 周一版，GTC 后进入稳定维护期 <a href="https://github.com/NVIDIA/nccl/releases" target="_blank" class="ref-link ml-2">GitHub Releases</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-purple-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">可观测性成为主线</strong>：运行时诊断框架（2.31 引入、2.32 扩充）被官方作为博客专题推广，说明大规模集群"防 hang 于未然"的运维诉求正在主导 NCCL 的近期演进方向 <a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link ml-2">NVIDIA Blog</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-purple-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">学术-工业协作</strong>：形式化语义论文与 NVIDIA 直接合作（讨论 User Guide 修改提案），意味着 NCCL 语义文档化与测试套件上游化是官方认可的改进方向 <a href="https://arxiv.org/abs/2612.12035" target="_blank" class="ref-link ml-2">arXiv 2612.12035</a></span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==================== DEEPEP SECTION ==================== -->
+        <section id="deepep" class="tab-content section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-cyan-500 to-cyan-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-bolt text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-cyan-400">DeepEP（DeepSeek Expert-Parallel 通信库）</h2>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-cyan-300 mb-2 flex items-center">
+                    <i class="fas fa-rocket text-green-400 mr-2"></i>本周更新（代码仓库）
+                </h3>
+                <p class="text-sm text-slate-400 mb-4">主分支本周无合并提交（最新合入仍为 11月27日的 DeepEP V2.6 #841），但 12月13日一天内提交了两个高质量 PR——一个性能优化、一个正确性修复。</p>
+
+                <div class="detail-section" id="deepep-860">
+                    <div class="flex items-center justify-between cursor-pointer py-3 border-t border-slate-700/50" onclick="toggleDetail('deepep-860-detail', event)">
+                        <h4 class="font-medium text-slate-300"><i class="fas fa-tachometer-alt text-cyan-400 mr-2"></i>PR #860：Hopper NVLink combine 发送路径降溢出（12月13日，Open）<span class="badge-new">NEW</span></h4>
+                        <i class="fas fa-chevron-down expand-icon text-slate-500"></i>
+                    </div>
+                    <div id="deepep-860-detail" class="detail-section">
+                        <ul class="space-y-3 text-sm text-slate-400 p-2">
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">寄存器溢出清零</strong>：SM90 NVLink combine 发送模板（4 GPU、8 SM、28 warps、hidden 4096、top-8）ptxas 报告 72 寄存器不变，栈帧 64→40 字节，spill stores/loads 从 28/40 字节降至 0 <a href="https://github.com/deepseek-ai/DeepEP/pull/860" target="_blank" class="ref-link ml-2">PR #860</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('ep-spill')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-ep-spill"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-ep-spill" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>降低 combine 发送溢出 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>单机 combine 发送端同时处理本地已归约结果与各专家独立输出。Hopper（SM90）NVLink 上 BF16 行宽至 8 KiB、top-k 至 8 时，本地归约若展开 4 个向量，活跃累加器数量超过寄存器预算，ptxas 被迫把中间结果溢出到栈内存（spill store 28B + load 40B，栈帧 64B），每次访问本地内存显著拖慢通信 kernel。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>两处针对性修改：(1) 当 block 有 ≥28 warps 且本地归约会展开 4 个向量时改为只展开 2 个——减少活累加器而不改变累加顺序（数值结果不变）；(2) 无需本地归约的行让 warp 在收到的 token ≤4 时直接 copy 到对端，长 run 与紧凑布局保留 TMA。最终 ptxas 显示同 72 寄存器下栈帧 64→40B、spill 归零。实测（H20、PyTorch 2.13.0+cu130、CUDA Graph 重放、CUDA events 计时）：expanded 模式 128 tokens/rank 均匀路由 72.5→64 µs、偏斜路由 94.5→78 µs；1024 tokens 328→296 µs / 568→456 µs；自动 SM 选择下 128 tokens 58.75→53 µs。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>MoE 推理/训练的单机 NVLink 域内 dispatch/combine 微秒级延迟敏感场景（低延迟 kernel 正是 DeepEP 的核心卖点）；compact 模式与小消息场景不受影响（保留原 TMA 路径，因早期原型曾让极小 compact 发送变慢）。288 个 CUDA Graph 重放用例全部通过验证。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">非对齐输入 staging</strong>：dispatch/combine 现在仅对未对齐的激活输入（如切片偏移 1 个 BF16 元素的张量）在通信流上、生产者依赖之后暂存到对齐临时缓冲，对齐输入零额外开销 <a href="https://github.com/deepseek-ai/DeepEP/pull/860" target="_blank" class="ref-link ml-2">PR #860</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('ep-align')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-ep-align"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-ep-align" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>非对齐输入对齐暂存 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>向量路径与 TMA 都要求地址对齐，但连续张量完全可能是"从存储区第 1 个 BF16 元素处切片"而来——首地址未对齐会在 kernel 内触发未定义行为或崩溃，此前缺乏统一处理。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>仅对检测到非对齐的输入，在通信流上（保证位于生产者依赖之后、不破坏流序）分配一个对齐的临时 tensor 并拷贝；对齐输入完全零分配零拷贝。代价上界为一次 tensor 大小的额外分配+拷贝。测试用 rank 0 上偏移 1 个 BF16 元素的输入（dispatch 与 combine 双向）验证。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>上游框架传入的激活可能来自切片/视图（如 SharedExpertOverlap 等流水线场景），此修复让 DeepEP 对任意合法张量输入都保持健壮。</div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="detail-section" id="deepep-858">
+                    <div class="flex items-center justify-between cursor-pointer py-3 border-t border-slate-700/50" onclick="toggleDetail('deepep-858-detail', event)">
+                        <h4 class="font-medium text-slate-300"><i class="fas fa-bug text-red-400 mr-2"></i>PR #858 + Issue #857：缓存 dispatch 布局不一致修复（12月13日，Open）<span class="badge-new">NEW</span></h4>
+                        <i class="fas fa-chevron-down expand-icon text-slate-500"></i>
+                    </div>
+                    <div id="deepep-858-detail" class="detail-section">
+                        <ul class="space-y-3 text-sm text-slate-400 p-2">
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-bug text-red-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">Bug 本体</strong>：复用路由缓存但省略 do_expand=True 时，返回的 tensor 行数与 expanded handle 描述不符（复现：两 rank 初始各收 80/96 行，复用时只剩 44 行），combine 会按错误 slot 解释数据 <a href="https://github.com/deepseek-ai/DeepEP/issues/857" target="_blank" class="ref-link ml-2">Issue #857</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('ep-layout')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-ep-layout"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-ep-layout" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>缓存 dispatch 布局继承 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>expanded handle 在源元数据中保存逐专家 slot；省略 do_expand 的缓存 dispatch 走"紧凑输出"的 epilogue（只在 expanded 模式读取预计算 slot），却仍返回原 expanded handle——下一次 combine 按 expanded slot 解释紧凑行，数据悄然错乱。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>把"省略"与"显式请求"区分为不同语义：新 dispatch 仍默认 compact；复用（传 handle）时继承该 handle 的布局；显式冲突请求在原生集合通信启动前抛出 ValueError。要换布局需带路由索引导重新 dispatch。不改任何 CUDA kernel 或元数据格式。修复后 2/4 GPU 各 8 种组合（紧凑/expanded × 精确/上界分配 × 立即/延迟 epilogue）全部通过。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>使用 CUDA Graph 缓存路由 + 复用 handle 的高吞吐推理部署——这类"缓存热路径"用户若在 2.6.0 (091d508) 上复用 expanded handle，应尽快关注该修复合入。</div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-cyan-300 mb-3 flex items-center">
+                    <i class="fas fa-globe text-cyan-400 mr-2"></i>生态与公开信息（本周报道）
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-cyan-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">昇腾 950 实测带宽披露</strong>：国泰海通 12月8日研报称 DeepEP 在 EP32 配置下 Dispatch/Combine 带宽分别达 335-340 GB/s 与 320-324 GB/s，Dispatch 约为物理有效载荷上限的 90%-95% <a href="https://hk.investing.com/news/stock-market-news/article-1794331" target="_blank" class="ref-link ml-2">智通财经/国泰海通</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-cyan-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">DeepInfer 昇腾推理继续发酵</strong>：DeepSeek 12月1日开源昇腾生产级推理栈后，本周媒体与券商集中测算其性能边界——华泰/伯恩斯坦对其"CUDA 绕过"程度给出相反解读，DeepEP-Ascend 的 Dispatch 375 GB/s / Combine 347 GB/s 数字被广泛引用 <a href="https://www.toutiao.com/article/7716722759706968612/?wid=1796689782184" target="_blank" class="ref-link ml-2">今日头条分析</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-cyan-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">华为 FSDPTurbo 发起 DeepEP W8A8 接入 RFC</strong>：12月10日提交 RFC——将 DeepEP W8A8 MegaMoE（MXFP8 E4M3 数据 + E8M0 缩放）与 MoonEP 动态负载均衡接入 FSDPTurbo 训练框架，CPU 参考与双进程 EP 差分已通过，八卡 NPU 原生验收待执行 <a href="https://gitcode.com/Ascend/FSDPTurbo/issues/193" target="_blank" class="ref-link ml-2">FSDPTurbo RFC #193</a></span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="module-card rounded-xl p-6">
+                <h3 class="font-semibold text-cyan-300 mb-3 flex items-center">
+                    <i class="fas fa-compass text-amber-400 mr-2"></i>未来方向
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-road text-amber-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">DeepSeek V5 拟用昇腾 950 预训练（2027）</strong>：若落地将成为国产算力从推理适配迈向大规模基座预训练的里程碑 <a href="https://hk.investing.com/news/stock-market-news/article-1794331" target="_blank" class="ref-link ml-2">研报原文</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-road text-amber-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">W8A8/MXFP8 训练通信</strong>：FSDPTurbo RFC 显示华为生态正在把 DeepEP 的 W8A8 MegaMoE + 副本负载均衡推向训练侧（支持 EP2-EP128、每卡 1-32 专家、H 1024-8192） <a href="https://gitcode.com/Ascend/FSDPTurbo/issues/193" target="_blank" class="ref-link ml-2">RFC 细节</a></span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==================== NVSHMEM SECTION ==================== -->
+        <section id="nvshmem" class="tab-content section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-amber-500 to-amber-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-memory text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-amber-400">NVSHMEM（NVIDIA OpenSHMEM / PGAS 通信库）</h2>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-amber-300 mb-2 flex items-center">
+                    <i class="fas fa-rocket text-green-400 mr-2"></i>本周更新：v3.9.1-0 发布（12月7日）
+                </h3>
+                <p class="text-sm text-slate-400 mb-4">本周<strong class="text-slate-300">唯一</strong>的重大版本发布。这是 3.9 系列首个正式 tag（v3.8.0 发布于 9月22日），重点面向 Rubin 平台与 CFT（NVLink Collective Fabric）新硬件特性。支持 Volta~Rubin GPU 与 x86/Grace/Vera CPU，测试矩阵为 CUDA 12.9/13.1/13.3/13.5 + NCCL 2.32.3。</p>
+
+                <div class="detail-section" id="nvsh-rel">
+                    <div class="flex items-center justify-between cursor-pointer py-3 border-t border-slate-700/50" onclick="toggleDetail('nvsh-rel-detail', event)">
+                        <h4 class="font-medium text-slate-300"><i class="fas fa-star text-amber-400 mr-2"></i>核心新特性（每项可展开设计原理）<span class="badge-release ml-2">v3.9.1-0</span></h4>
+                        <i class="fas fa-chevron-down expand-icon text-slate-500"></i>
+                    </div>
+                    <div id="nvsh-rel-detail" class="detail-section">
+                        <ul class="space-y-3 text-sm text-slate-400 p-2">
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">NVIDIA Rubin GPU 支持 + CUDA 13.5 兼容</strong>，架构支持扩展至 Volta/Ampere/Ada/Hopper/Blackwell/Rubin 全系 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nv-rubin')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nv-rubin"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nv-rubin" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>Rubin 支持 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>Rubin（VR200 系列）引入新的 NVLink Collective Fabric（CFT）互联与新一代 TMA/cuTile 硬件单元，PGAS 库的传输层、内存注册与 kernel-side API 都需要适配新架构才能在下一代平台首发可用。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>3.9.1 把 CFT 传输作为一等公民接入（见 CFT teams/线程级 CFT 操作），同时保持测试矩阵覆盖 CUDA 12.9 到 13.5——既保证旧平台（Volta 起）兼容，又让 Rubin 系统（含 Vera CPU）在库层面就绪；此前 NCCL v2.32.7-1 的 VR200 调优与之呼应，形成 NVIDIA 全家桶对 Rubin 的"库先行"节奏。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>计划采购/部署 Rubin NVL144 等系统的 HPC/AI 团队，可提前在仿真或早期硬件上验证 NVSHMEM/PGAS 应用迁移。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">预定义 CFT 团队</strong>：NVSHMEM_TEAM_CFT_SHARED（共享访问）与 NVSHMEM_TEAM_CFT_MC_SHARED（multicast 访问），以及 <strong class="text-slate-300">线程级 CFT put/get/collective 操作</strong>与 CUDA 13.5 host 侧 CFT RMA/信令（流序完成）<a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nv-cft')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nv-cft"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nv-cft" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>CFT 团队与线程级操作 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>传统 NVLink P2P 只能点对点，而 Blackwell/Rubin 的 NVLink CFT 支持 multicast 等新语义——上层库（如 NCCL NVLSTree、DeepEP NVLink 域通信）希望直接表达"一次写入、多方可见"，而不必自行管理组播地址与屏障。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>预定义两个团队映射到 CFT 硬件能力：CFT_SHARED 对应共享访问域、CFT_MC_SHARED 对应 multicast 访问域；线程级（thread-scoped）CFT put/get/collective 让单个线程即可发起 CFT 操作，配合 CUDA 13.5 的 host 侧 CFT RMA + 流序完成，把 CFT 从"库内部黑盒"升级为应用可直接调用的编程模型。同版本还修复了 CFT 延迟 put 的完成排序、重复 NBI put 的 barrier 复用、quiet 覆盖范围等 10 余个 CFT 正确性问题。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>单机 NVLink 域内小消息广播/归约、需要 multicast 语义的集合库实现、Rubin CFT 硬件的早期应用开发。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">传输策略 API 预览（opt-in）</strong>：device RMA/信令/排序可选 Pointer/SM、Pointer/TMA、CFT/TMA、Auto/Network 四类路由策略 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nv-policy')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nv-policy"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nv-policy" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>传输策略 API 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>NVSHMEM 内部自动选择传输路径（SM 拷贝 vs TMA vs 网络），但"最优"取决于消息大小、目标是否可达、调用上下文——自动启发式在特定工作负载下会选错，用户此前无法干预。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>提供显式策略接口，覆盖四种路由：Pointer/SM（直接 SM 读写）、Pointer/TMA（异步批量搬运）、CFT/TMA（组播 fabric）、Auto/Network（回落网络）。配套新增 route benchmark（含逐 pair 双向带宽报告）用于实测各策略在自己拓扑上的表现。API 仍为预览，接口可能调整。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>对延迟/带宽极度敏感的 kernel 内通信（如 KV Cache 转移、EP 搬运），需要按消息尺寸精细选择 SM 小消息路径与 TMA 大块路径的高级用户。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">实验性 staged RDMA 传输</strong>：面向无 GPUDirect RDMA 的系统，staging 缓冲可置于 host 或 GPU 内存，copy 策略可配置 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nv-staged')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nv-staged"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nv-staged" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>Staged RDMA 传输 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>云虚拟机、部分容器环境或驱动受限平台没有 GPUDirect RDMA，NVSHMEM 的单边 RDMA 传输在这些系统上无法工作或性能极差。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>引入可插装的 staged 传输：数据先写入 bounce buffer（可选 host 内存或 GPU 内存，策略可配），再由网络栈转发。以传输插件形式打包（与 IBRC、GPUNetIO 插件并列），默认不启用。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>无 GPUDirect 的云实例、调试环境、PCIe 无 P2P 的异构系统——用可接受的带宽损失换取 PGAS API 的完整可用性。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">GDAKI CPU Free Flow</strong>（NVSHMEM_GPUNETIO_NIC_HANDLER=cpu_free_flow）：GPUNetIO 的 NIC 处理移至 CPU 侧，降低 GPU 同步开销，提升小消息延迟/吞吐 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nv-cff')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nv-cff"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nv-cff" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>GDAKI CPU Free Flow 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>GPUNetIO/GDAKI 模式下 NIC 队列的 doorbell 与完成处理默认由 GPU kernel 轮询，占用 SM 且引入 GPU 侧同步——小消息场景下这些开销可能超过传输本身。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>新增 cpu_free_flow 模式（环境变量切换）把 NIC 处理移到 CPU，GPU 侧完全免除同步等待，SM 让给计算 kernel。同版本还修复了 GDAKI 多 chunk put-with-signal 排序、多 NIC 自目标原子路由、QP 共享状态初始化等系列问题。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>通信 QPS 高但单条消息小的推理/ disaggregated KV Cache 场景，愿意用少量 CPU 核换取 GPU 通信零占用。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">cuTile TileLib + NVSHMEM4Py 0.5.0</strong>：Python/cuTile kernel 可直接调用 device 侧通信操作，自动 device-LTOIR 链接；NVSHMEM4Py 新增 ring put、Jacobi halo exchange 示例 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('nv-tile')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-nv-tile"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-nv-tile" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>cuTile TileLib 集成 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>NVSHMEM 的 device API（kernel 内通信）此前只能用 CUDA C++ 调用；Python 生态（PyTorch/Triton/cuTile DSL）的 kernel 想做 halo exchange 等内嵌通信必须写 C++ 扩展，门槛高。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>NVSHMEM4Py 0.5.0 生成 cuTile TileLib 绑定 + Python device API，cuTile kernel 里可直接调 nvshmem device 操作；LTOIR（链接时优化的中间码）按架构自动生成并在运行时自动链接（CUDA 13.5 构建默认开启 TileLib）。wheel 包也把 cuTile LTOIR 库与 IBRC/GPUNetIO/staged-RDMA 插件一并打包。已知限制：CUDA 12 构建不支持 TileLib，需 TileIR 工具链。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>科学计算（stencil/Jacobi 类 halo 交换）、在 Python 编排的分布式 kernel 中做细粒度 P2P 通信——与 NCCL4Py 的 Python 通信界面趋势一致。</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-plus text-amber-400 mt-1 flex-shrink-0"></i>
+                                <span><strong class="text-slate-300">其他值得关注的更新</strong>：GPUNetIO 升级至 5.0.0；warp/block 级 fence/quiet API；子粒度（sub-granularity）用户缓冲映射；每节点不等 PE 数支持；EFA CUDA 内存的 DMA-BUF 注册；NVSHMEM_FORCE_CFT 构建选项；最低 libfabric 版本升至 1.20 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-xl p-6">
+                <h3 class="font-semibold text-amber-300 mb-3 flex items-center">
+                    <i class="fas fa-exclamation-triangle text-red-400 mr-2"></i>重要注意事项（升级提示）
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-bolt text-red-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">IBGDA QP 布局 ABI 变更</strong>：自 3.5.21 起 IBGDA queue-pair 布局改变造成 ABI 断裂，跨版本混用需重新编译 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-bolt text-red-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">barrier/quiet/wait 只保证源与目的 PE 之间的顺序</strong>（非全局顺序），来自用户文档的语义限制需在算法设计中注意 <a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-2">GitHub Release</a></span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==================== OTHER LIBS SECTION ==================== -->
+        <section id="other" class="tab-content section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-layer-group text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-blue-400">其他通信库（RCCL / UCX / torchcomms / HCCL 生态）</h2>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-blue-300 mb-2 flex items-center">
+                    <i class="fas fa-rocket text-green-400 mr-2"></i>RCCL（AMD ROCm 通信库）
+                </h3>
+                <div class="detail-section" id="rccl-pxn">
+                    <div class="flex items-center justify-between cursor-pointer py-3 border-t border-slate-700/50" onclick="toggleDetail('rccl-pxn-detail', event)">
+                        <h4 class="font-medium text-slate-300"><i class="fas fa-exchange-alt text-blue-400 mr-2"></i>PR #18211：接收侧 PXN（12月11日，Open）<span class="badge-new">NEW</span></h4>
+                        <i class="fas fa-chevron-down expand-icon text-slate-500"></i>
+                    </div>
+                    <div id="rccl-pxn-detail" class="detail-section">
+                        <ul class="space-y-3 text-sm text-slate-400 p-2">
+                            <li class="flex flex-col gap-1">
+                                <div class="feature-row">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                                    <span><strong class="text-slate-300">opt-in 接收侧 PXN 中继</strong>（RCCL_PXN_RECV，默认关闭）：网络接收的 staging buffer 迁移至 NIC 邻近 GPU（中继），NIC 以 GPUDirect RDMA 写中继，接收 rank 再经 GPU-GPU 链路读取 <a href="https://github.com/ROCm/rocm-systems/pull/18211" target="_blank" class="ref-link ml-2">PR #18211</a></span>
+                                    <span class="feature-expand-btn text-xs text-purple-400 ml-2 cursor-pointer flex-shrink-0" onclick="toggleFeatureDetail('rccl-pxn-f')">
+                                        <i class="fas fa-chevron-right feature-expand-icon" id="icon-feature-rccl-pxn-f"></i>设计原理
+                                    </span>
+                                </div>
+                                <div id="feature-rccl-pxn-f" class="hidden feature-detail mt-2 ml-8 p-4 bg-slate-800/50 rounded-lg border border-purple-500/20">
+                                    <h5 class="text-sm font-medium text-purple-300 mb-3"><i class="fas fa-cogs mr-2"></i>接收侧 PXN 详细设计原理</h5>
+                                    <div class="space-y-3 text-sm text-slate-400">
+                                        <div><strong class="text-slate-300">核心问题：</strong>AMD 已有的发送侧 PXN 允许 GPU 借邻居 GPU 的 NIC 发送，但接收端没有对应机制——NIC 永远直写接收 rank 的 GPU。当 GPU 与 NIC 不相邻（两 GPU 分区共享一个 NIC、或 NIC 数少于 GPU 数）时，网络写入要么跨 GPU、要么暂存 host 内存，AlltoAll/Gather/Scatter 等点对点跨节点流量受损。</div>
+                                        <div><strong class="text-slate-300">设计原理：</strong>默认关闭（RCCL_PXN_RECV=0），开启后（1=接收 rank 的 proxy 线程，2=中继 rank 的 proxy 线程）网络接收 staging 移到 NIC 邻近 GPU：NIC 用 GPUDirect RDMA 写中继 GPU，接收 rank 经 GPU-to-GPU 链路取数。同时带一个"不可中继接收"守卫（仅与中继同开，或显式设置）。与 NVIDIA 侧 PXN/GRACE 概念对标，是 AMD 在网络拓扑利用率上的补齐。</div>
+                                        <div><strong class="text-slate-300">适用场景：</strong>GPU:NIC 比例不对称的节点（如 8 GPU 配 4 NIC）、分区共享 NIC 的 MI300/MI355 集群上跑 EP/MoE 类 AlltoAll 负载。</div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-blue-300 mb-3 flex items-center">
+                    <i class="fas fa-hourglass-half text-slate-400 mr-2"></i>UCX（统一通信 X 框架）
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-minus-circle text-slate-500 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">本周无重大更新</strong>：最新 Release 仍为 v1.23.0（11月19日发布，已知问题：JUCX 包更名为 1.23.0-1）<a href="https://github.com/openucx/ucx/releases" target="_blank" class="ref-link ml-2">GitHub Releases</a></span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4">
+                <h3 class="font-semibold text-blue-300 mb-3 flex items-center">
+                    <i class="fas fa-archive text-slate-400 mr-2"></i>torchcomms（Meta PyTorch 通信套件）
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-archive text-red-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">本周无动态，但归档状态值得记录</strong>：仓库（meta-pytorch/torchcomms）已于 11月20日归档为只读；10月27日 README 标记 deprecated、10月23日 NCCLX 从 OSS 构建中弃用（最后一批提交为 11月17日的 CI 迁移）<a href="https://github.com/meta-pytorch/torchcomms" target="_blank" class="ref-link ml-2">GitHub 仓库</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-blue-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">解读</strong>：Meta 的通信栈（NCCLX/omix/CTran）转向内部维护，开源侧仅 PyTorch 核心内的 symmetric memory 与 torch.distributed API 继续演进——"通信库开源"由 NVIDIA（NCCL/NVSHMEM）与 DeepSeek（DeepEP）两极主导的格局更加清晰 <a href="https://github.com/meta-pytorch/torchcomms" target="_blank" class="ref-link ml-2">GitHub 仓库</a></span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="module-card rounded-xl p-6">
+                <h3 class="font-semibold text-blue-300 mb-3 flex items-center">
+                    <i class="fas fa-server text-red-500 mr-2"></i>HCCL / 昇腾通信生态（公开信息）
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-red-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">超节点体系升级</strong>：Atlas 950 已展示 1024 卡方案并规模商用（满配规划 8192 张昇腾 950DT）；Atlas 960 最大支持 4096 卡、FP8 算力 8 EFLOPS、引入 Hi-ONE 近封装光学；960DT/960PR 分别提前 3 个/1 个季度就绪 <a href="https://hk.investing.com/news/stock-market-news/article-1794331" target="_blank" class="ref-link ml-2">国泰海通研报</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-red-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">CANN 生态数据</strong>：月活跃开发者超 5,200 名（外部占 61%）、基于昇腾+CANN 的原生训练模型超 40 个、覆盖 90+ 主流第三方社区（截至 2026年9月）<a href="https://hk.investing.com/news/stock-market-news/article-1794331" target="_blank" class="ref-link ml-2">研报原文</a></span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-arrow-right text-red-400 mt-1 flex-shrink-0"></i>
+                        <span><strong class="text-slate-300">DeepEP 成为昇腾 EP 通信的事实标准</strong>：DeepSeek 面向昇腾开源 TileLang/DeepGEMM/FlashMLA/DeepEP 等组件并与华为推进 128 卡 950 超节点联合优化；FSDPTurbo 社区继续在其上做 W8A8 训练接入 <a href="https://gitcode.com/Ascend/FSDPTurbo/issues/193" target="_blank" class="ref-link ml-2">FSDPTurbo RFC</a></span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==================== COMPARISON SECTION ==================== -->
+        <section id="comparison" class="tab-content section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-balance-scale text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-purple-400">技术对比（截至 2026-12-13）</h2>
+            </div>
+
+            <div class="module-card rounded-xl p-6 mb-4 overflow-x-auto">
+                <h3 class="font-semibold text-purple-300 mb-4 flex items-center">
+                    <i class="fas fa-table text-purple-400 mr-2"></i>核心维度横向对比
+                </h3>
+                <table class="comparison-table w-full text-sm text-slate-400">
+                    <thead>
+                        <tr class="text-left text-slate-300">
+                            <th class="p-3">维度</th>
+                            <th class="p-3">NCCL 2.32.x</th>
+                            <th class="p-3">DeepEP 2.6.0 + 本周 PR</th>
+                            <th class="p-3">NVSHMEM 3.9.1-0</th>
+                            <th class="p-3">RCCL (rocm-systems)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">定位</td>
+                            <td class="p-3">集合通信（训练主力后端）</td>
+                            <td class="p-3">MoE 专家并行 dispatch/combine</td>
+                            <td class="p-3">PGAS 单边通信/OpenSHMEM</td>
+                            <td class="p-3">AMD 侧集合通信</td>
+                        </tr>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">本周动态</td>
+                            <td class="p-3">无新版本；官方诊断博客（12/9）+ 形式语义论文（12/7）</td>
+                            <td class="p-3">PR #860/#858（12/13）+ 昇腾生态进展</td>
+                            <td class="p-3"><strong class="text-green-400">v3.9.1-0 发布（12/7）</strong></td>
+                            <td class="p-3">接收侧 PXN PR #18211（12/11）</td>
+                        </tr>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">最新版本</td>
+                            <td class="p-3">v2.32.7-1（11/24）<a href="https://github.com/NVIDIA/nccl/releases" target="_blank" class="ref-link ml-1">Release</a></td>
+                            <td class="p-3">V2.6.0（11/27）<a href="https://github.com/deepseek-ai/DeepEP" target="_blank" class="ref-link ml-1">仓库</a></td>
+                            <td class="p-3">v3.9.1-0（12/7）<a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-1">Release</a></td>
+                            <td class="p-3">滚动开发（rocm-systems 单仓）<a href="https://github.com/ROCm/rocm-systems/pull/18211" target="_blank" class="ref-link ml-1">PR</a></td>
+                        </tr>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">下一代硬件适配</td>
+                            <td class="p-3">Vera Rubin VR200 调优（2.32.7）<a href="https://github.com/NVIDIA/nccl/releases/tag/v2.32.7-1" target="_blank" class="ref-link ml-1">来源</a></td>
+                            <td class="p-3">Hopper 微优化（PR #860）；昇腾 950 后端（DeepEP-Ascend）</td>
+                            <td class="p-3">Rubin + CFT 一等公民支持<a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-1">来源</a></td>
+                            <td class="p-3">PXN 双向补齐（对标 NV PXN）</td>
+                        </tr>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">可观测性/诊断</td>
+                            <td class="p-3"><strong class="text-slate-300">最强</strong>：Active + RAS 双诊断框架、ncclras CLI<a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link ml-1">来源</a></td>
+                            <td class="p-3">依赖宿主栈；PR 内含 CUDA Graph 重放级微基准</td>
+                            <td class="p-3">route benchmark、nvshmem-info、调试输出修复<a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-1">来源</a></td>
+                            <td class="p-3">常规日志</td>
+                        </tr>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">Python 界面</td>
+                            <td class="p-3">NCCL4Py v0.7.0（CuTe DSL）<a href="https://github.com/NVIDIA/nccl4py" target="_blank" class="ref-link ml-1">仓库</a></td>
+                            <td class="p-3">PyTorch 原生集成</td>
+                            <td class="p-3">NVSHMEM4Py 0.5.0 + cuTile<a href="https://github.com/NVIDIA/NVSHMEM/releases/tag/v3.9.1-0" target="_blank" class="ref-link ml-1">来源</a></td>
+                            <td class="p-3">经 PyTorch RCCL 后端</td>
+                        </tr>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">多硬件后端</td>
+                            <td class="p-3">NVIDIA 专属</td>
+                            <td class="p-3"><strong class="text-slate-300">NVIDIA + 华为昇腾</strong>（DeepJIT 统一接入）<a href="https://github.com/deepseek-ai/DeepEP-Ascend" target="_blank" class="ref-link ml-1">仓库</a></td>
+                            <td class="p-3">NVIDIA 专属</td>
+                            <td class="p-3">AMD 专属</td>
+                        </tr>
+                        <tr class="border-t border-slate-700/50">
+                            <td class="p-3 font-medium">形式化验证</td>
+                            <td class="p-3"><strong class="text-slate-300">首个操作语义</strong>（帝国理工，12/7）<a href="https://arxiv.org/abs/2612.12035" target="_blank" class="ref-link ml-1">论文</a></td>
+                            <td class="p-3">288 用例 CUDA Graph 重放验证（PR #860）</td>
+                            <td class="p-3">无</td>
+                            <td class="p-3">无</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== TRENDS SECTION ==================== -->
+        <section id="trends" class="tab-content section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-chart-line text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-green-400">趋势展望</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div class="trend-card rounded-xl p-5">
+                    <h3 class="font-semibold text-green-300 mb-3 flex items-center">
+                        <i class="fas fa-bolt text-green-400 mr-2"></i>短期趋势（1-3 个月）
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-400">
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-arrow-right text-green-400 mt-1 flex-shrink-0"></i>
+                            <span><strong class="text-slate-300">Rubin 平台"库先行"竞赛</strong>：NVSHMEM v3.9.1 已原生支持 Rubin/CFT，NCCL v2.32.7 已做 VR200 调优——NVIDIA 两库对下一代硬件的适配时间差在缩短，首批 Rubin 用户将几乎零成本获得 PGAS 与集合通信支持</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-arrow-right text-green-400 mt-1 flex-shrink-0"></i>
+                            <span><strong class="text-slate-300">可观测性成为差异化战场</strong>：NCCL 官方本周专门发文推广运行时诊断，说明千卡级集群"运维先于性能"的诉求正在重新定义通信库的竞争力维度</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-arrow-right text-green-400 mt-1 flex-shrink-0"></i>
+                            <span><strong class="text-slate-300">微秒级 kernel 微优化仍在继续</strong>：DeepEP PR #860 为 8-16 µs 的绝对收益做寄存器级手术——EP 通信 kernel 的"内卷"远未到头</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="trend-card rounded-xl p-5">
+                    <h3 class="font-semibold text-green-300 mb-3 flex items-center">
+                        <i class="fas fa-calendar-alt text-green-400 mr-2"></i>中期趋势（3-12 个月）
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-400">
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-arrow-right text-green-400 mt-1 flex-shrink-0"></i>
+                            <span><strong class="text-slate-300">昇腾 EP 生态成型</strong>：DeepEP（Ascend 后端 90-95% 物理带宽上限）+ FSDPTurbo W8A8 接入 + DeepSeek V5 2027 昇腾预训练传闻——国产算力的 EP 通信栈正在从"能跑"走向"可训练"</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-arrow-right text-green-400 mt-1 flex-shrink-0"></i>
+                            <span><strong class="text-slate-300">Meta 退出通信库开源竞赛</strong>：torchcomms 归档后，开源通信库由 NVIDIA（NCCL/NVSHMEM）、DeepSeek（DeepEP）、AMD（RCCL）三分格局主导，学界形式化方法开始补位生态可信度</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fas fa-arrow-right text-green-400 mt-1 flex-shrink-0"></i>
+                            <span><strong class="text-slate-300">Python/DSL 通信界面全面铺开</strong>：NCCL4Py（CuTe DSL）与 NVSHMEM4Py（cuTile TileLib）在两周内先后推进 Python kernel 内通信——"通信操作成为 DSL 一等公民"已是双库共识</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 本周观察 -->
+            <div class="module-card rounded-xl p-6">
+                <h3 class="font-semibold text-purple-300 mb-4 flex items-center">
+                    <i class="fas fa-eye text-purple-400 mr-2"></i>本周观察
+                </h3>
+                <div class="text-sm text-slate-400 space-y-3">
+                    <p>本周通信库领域没有版本大爆炸，但三条主线同时清晰化：NVIDIA 用 NVSHMEM v3.9.1（Rubin/CFT 原生支持）和 NCCL 诊断博客为下一代平台与千卡运维卡位；DeepSeek 用两个寄存器级 PR 保持 EP kernel 的微秒内卷，同时昇腾生态把 DeepEP 推向"国产训练通信事实标准"；Meta torchcomms 归档则宣告开源通信库进入 NVIDIA/DeepSeek/AMD 三极时代——竞争的焦点正从"带宽数字"转向"平台代际 + 可观测性 + 多硬件后端"的系统之战。</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="glass-card border-t border-slate-700 py-6 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            <p>通信库竞品周报 | 数据截至 2026-12-13 | 追踪 NCCL / DeepEP / NVSHMEM / RCCL / UCX / torchcomms 等</p>
+            <p class="mt-1">Generated by QoderWork | <a href="https://solomonhe-hgx.github.io/insight/2026-12-14-comm-algo-weekly.html" class="ref-link">GitHub Pages</a></p>
+        </div>
+    </footer>
+
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function toggleDetail(detailId, event) {
+            if (event && (event.target.closest('.feature-expand-btn') || event.target.closest('.ref-link'))) return;
+            const el = document.getElementById(detailId);
+            if (el) {
+                el.classList.toggle('expanded');
+                const headerIcon = el.previousElementSibling ? el.previousElementSibling.querySelector('.expand-icon') : null;
+                if (headerIcon) headerIcon.classList.toggle('rotated');
+            }
+        }
+
+        function toggleFeatureDetail(featureId) {
+            const el = document.getElementById('feature-' + featureId);
+            const icon = document.getElementById('icon-feature-' + featureId);
+            if (el && icon) {
+                if (el.classList.contains('hidden')) {
+                    el.classList.remove('hidden');
+                    icon.classList.add('expanded');
+                } else {
+                    el.classList.add('hidden');
+                    icon.classList.remove('expanded');
+                }
+            }
+        }
+
+        // Activity chart
+        const ctx = document.getElementById('activityChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['NCCL', 'DeepEP', 'NVSHMEM', 'RCCL', 'UCX', 'torchcomms'],
+                    datasets: [{
+                        label: '本周公开动态条目数',
+                        data: [3, 5, 2, 1, 0, 0],
+                        backgroundColor: [
+                            'rgba(139, 92, 246, 0.6)',
+                            'rgba(6, 182, 212, 0.6)',
+                            'rgba(245, 158, 11, 0.6)',
+                            'rgba(59, 130, 246, 0.6)',
+                            'rgba(100, 116, 139, 0.4)',
+                            'rgba(100, 116, 139, 0.4)'
+                        ],
+                        borderColor: [
+                            'rgba(139, 92, 246, 1)',
+                            'rgba(6, 182, 212, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(148, 163, 184, 1)',
+                            'rgba(148, 163, 184, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } },
+                        y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(148, 163, 184, 0.1)' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

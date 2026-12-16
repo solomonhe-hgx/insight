@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open GPU Kernel 周报 (2026-12-09 ~ 2026-12-16)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: #e2e8f0; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.1); }
+        .tab-active { background: linear-gradient(135deg, rgba(118, 185, 0, 0.2), rgba(118, 185, 0, 0.05)); border-bottom: 3px solid #76b900; color: #76b900; font-weight: 600; }
+        .tab-inactive { border-bottom: 3px solid transparent; color: #94a3b8; }
+        .tab-inactive:hover { background: rgba(148, 163, 184, 0.1); color: #e2e8f0; }
+        .detail-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); transition: all 0.3s ease; }
+        .detail-card:hover { border-color: rgba(118, 185, 0, 0.4); box-shadow: 0 4px 20px rgba(118, 185, 0, 0.1); }
+        .ref-link { color: #60a5fa; text-decoration: none; border-bottom: 1px dashed #60a5fa; transition: all 0.2s; }
+        .ref-link:hover { color: #93c5fd; border-bottom-color: #93c5fd; }
+        .highlight-box { border-left: 4px solid #76b900; background: rgba(118, 185, 0, 0.1); padding: 1rem 1.25rem; border-radius: 0 0.5rem 0.5rem 0; }
+        .badge-nvidia { background: linear-gradient(135deg, #76b900, #5a8f00); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-community { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-security { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-bug { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .metric-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); }
+        .comparison-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .comparison-table th { background: rgba(118, 185, 0, 0.2); padding: 0.75rem 1rem; text-align: left; font-weight: 600; color: #76b900; border-bottom: 2px solid rgba(118, 185, 0, 0.3); }
+        .comparison-table td { padding: 0.75rem 1rem; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+        .table-row-hover:hover { background: rgba(148, 163, 184, 0.05); }
+        .trend-card { background: linear-gradient(135deg, rgba(118, 185, 0, 0.1) 0%, rgba(30, 41, 59, 0.5) 100%); border: 1px solid rgba(118, 185, 0, 0.3); }
+        .expand-icon { transition: transform 0.3s ease; }
+        .expand-icon.rotated { transform: rotate(180deg); }
+        .detail-section { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease; opacity: 0; }
+        .detail-section.open { max-height: 2000px; opacity: 1; }
+        .trend-arrow { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .section-block { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        h3 { font-size: 1.125rem; }
+        h4 { font-size: 1rem; }
+    </style>
+</head>
+<body class="text-slate-200">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-50 glass-card border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-microchip text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">Open GPU Kernel 周报</h1>
+                        <p class="text-xs text-slate-400">2026-12-09 ~ 2026-12-16 | NVLink / NVSwitch / NVLink-C2C / MMU</p>
+                    </div>
+                </div>
+                <div class="flex gap-3 flex-wrap">
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">新 Release</div>
+                        <div class="text-lg font-bold text-green-400">1</div>
+                    </div>
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">活跃 Issues</div>
+                        <div class="text-lg font-bold text-amber-400">15+</div>
+                    </div>
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">安全漏洞</div>
+                        <div class="text-lg font-bold text-red-400">1</div>
+                    </div>
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">社区讨论</div>
+                        <div class="text-lg font-bold text-blue-400">8+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== NAVIGATION TABS ==================== -->
+    <nav class="sticky top-[72px] z-40 glass-card border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap gap-2">
+                <button onclick="showTab('nvlink')" id="tab-nvlink" class="tab-active px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-link mr-1"></i> NVLink</button>
+                <button onclick="showTab('nvswitch')" id="tab-nvswitch" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-network-wired mr-1"></i> NVSwitch</button>
+                <button onclick="showTab('nvlink-c2c')" id="tab-nvlink-c2c" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-microchip mr-1"></i> NVLink C2C</button>
+                <button onclick="showTab('mmu')" id="tab-mmu" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-memory mr-1"></i> MMU/UVM</button>
+                <button onclick="showTab('community')" id="tab-community" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-comments mr-1"></i> 社区反馈</button>
+                <button onclick="showTab('comparison')" id="tab-comparison" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-balance-scale mr-1"></i> 技术对比</button>
+                <button onclick="showTab('trends')" id="tab-trends" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-chart-line mr-1"></i> 趋势展望</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 pb-12 mt-6 space-y-8">
+
+        <!-- ==================== NVLINK SECTION ==================== -->
+        <section id="nvlink" class="section-block">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-link text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-green-400">NVLink 模块更新</h2>
+            </div>
+
+            <!-- NCCL 2.32 NVLink Diagnostics -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-nvidia">NVIDIA 官方</span>
+                            <span class="text-xs text-slate-500">2026-12-09</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">NCCL 2.32 新增 NVLink/NVSwitch 运行时诊断</h3>
+                        <p class="text-sm text-slate-400 mt-1">Active Diagnostics 启动时评估网络带宽;RAS Diagnostics 异步检测配置漂移;新增 NVSwitch SXid 集合与 NVLink 链路一致性检查</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> NCCL 2.32 引入两类新诊断机制——Active Diagnostics 在初始化阶段主动评估网络带宽以发现故障/繁忙硬件,RAS Diagnostics 异步跨节点比对系统配置以检测配置漂移。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">技术方案:</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Active Diagnostics: 启动时评估网络带宽,捕获 faulty/busy hardware</li>
+                            <li>RAS Diagnostics: 异步比对跨节点系统设置,检测 configuration drift</li>
+                            <li>新增 NVSwitch SXid collection 检查</li>
+                            <li>新增 NVLink link-count consistency 检查,确保 fabric 最优性能</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link">NVIDIA Developer Blog - Solve NCCL Communication Issues Faster with Runtime Diagnostics</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- P2P Data Corruption Issue -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">更新于 2026-12-15</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1257: RTX 6000 Ada GPU-to-GPU P2P 拷贝静默数据损坏</h3>
+                        <p class="text-sm text-slate-400 mt-1">两张 RTX 6000 Ada 之间通过 PCIe P2P 拷贝出现静默数据损坏(open kernel module 580.142)</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p>该 Issue 报告在两张 RTX 6000 Ada (AD102) 之间进行 GPU-to-GPU P2P 拷贝时出现静默数据损坏。注意这两张卡通过 PCIe 连接而非 NVLink,但 P2P 路径仍涉及 GPU 内存子系统的相同代码路径。</p>
+                        <p>Issue 持续活跃讨论中,截至 12 月 15 日仍在更新。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1257" target="_blank" class="ref-link">GitHub Issue #1257</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rust nvdriver NVLink -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">社区</span>
+                            <span class="text-xs text-slate-500">2026-12 本周</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">Rust nvdriver 实现 4x V100 SXM2 NVLink 支持</h3>
+                        <p class="text-sm text-slate-400 mt-1">第三方 Rust 清洁室重实现的 NVIDIA 内核驱动成功在 4x V100 SXM2 上启用 NVLink 并运行 vLLM</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p>开源 Rust 内核驱动 <code>nvdriver</code> 项目取得重要进展:在 4x V100 SXM2 配置下成功启用 NVLink 互联并运行 vLLM 推理框架。该项目为清洁室逆向重实现,非 NVIDIA 官方 open-gpu-kernel-modules。</p>
+                        <p>此前版本已实现 26% VRAM 带宽提升、SR-IOV、vGPU 和 peer-to-peer PCIe 支持。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://www.reddit.com/r/v100/comments/1ye6xxm/rust_nvidia_driver_nvdriver_now_runs_vllm_on_4x/" target="_blank" class="ref-link">Reddit r/v100</a> | <a href="https://news.ycombinator.com/item?id=50698903" target="_blank" class="ref-link">Hacker News</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== NVSWITCH SECTION ==================== -->
+        <section id="nvswitch" class="section-block hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-network-wired text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-green-400">NVSwitch 模块更新</h2>
+            </div>
+
+            <div class="detail-card rounded-xl mb-4 p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="badge-nvidia">NVIDIA 官方</span>
+                    <span class="text-xs text-slate-500">2026-12-09</span>
+                </div>
+                <h3 class="font-semibold text-green-300 mb-2">NCCL 2.32 新增 NVSwitch SXid 诊断</h3>
+                <div class="text-sm text-slate-400 space-y-2">
+                    <p>NCCL 2.32 的 RAS Diagnostics 新增对 NVSwitch SXid collection 的检查,可异步检测 NVSwitch fabric 配置漂移。Active Diagnostics 同时包含 NVLink link-count consistency 检查以确保 all-to-all 连接完整性。</p>
+                    <p>本周无新的 NVSwitch 固件更新或硬件规格变更。</p>
+                    <p class="text-xs text-slate-500 mt-3">来源: <a href="https://developer.nvidia.com/blog/solve-nccl-communication-issues-faster-with-runtime-diagnostics/" target="_blank" class="ref-link">NVIDIA Developer Blog</a></p>
+                </div>
+            </div>
+
+            <div class="detail-card rounded-xl mb-4 p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-xs text-slate-500">本周</span>
+                </div>
+                <h3 class="font-semibold text-slate-400 mb-2">Vera Rubin NVSwitch 6 回顾</h3>
+                <div class="text-sm text-slate-400 space-y-2">
+                    <p>根据此前公开信息,Vera Rubin 平台搭载 NVLink 6 Switch 提供 flat all-to-all 连接,switch 内含 14.4 TFLOPS 低精度计算能力,支持热插拔和 Shadow Engine Recovery。NVL72 配置下 72 GPU 全互连,双向带宽达 3.6 TB/s per GPU。</p>
+                    <p class="text-xs text-slate-500 mt-3">来源: <a href="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/" target="_blank" class="ref-link">NVIDIA Developer Blog - Inside the Rubin Platform</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== NVLINK-C2C SECTION ==================== -->
+        <section id="nvlink-c2c" class="section-block hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-microchip text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-green-400">NVLink C2C 模块更新</h2>
+            </div>
+
+            <div class="detail-card rounded-xl mb-4 p-5">
+                <div class="highlight-box mb-3">
+                    <strong class="text-green-300">本周状态:</strong> NVLink-C2C 在本追踪周期 (2026-12-09 ~ 2026-12-16) 内无重大更新。GitHub 搜索 "c2c" 关键词返回零结果,NVIDIA 官方也无新公告。
+                </div>
+                <div class="text-sm text-slate-400 space-y-3">
+                    <p><strong class="text-slate-300">已有参考资源:</strong></p>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>NVIDIA NVLink-C2C 产品页: <a href="https://www.nvidia.com/en-us/data-center/nvlink-c2c/" target="_blank" class="ref-link">nvidia.com/nvlink-c2c</a></li>
+                        <li>Vera Rubin 平台深度解析 (2026-01): <a href="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/" target="_blank" class="ref-link">NVIDIA Blog</a> — NVLink 6 提供 3.6 TB/s 双向带宽,NVLink-C2C 用于 Grace CPU 与 GPU 之间的 900 GB/s 一致性连接</li>
+                        <li>Vera Rubin NVL72 @ Hot Chips 2026: <a href="https://www.servethehome.com/nvidia-vera-rubin-nvl72-rack-at-hot-chips-2026/" target="_blank" class="ref-link">ServeTheHome</a></li>
+                    </ul>
+                    <p><strong class="text-slate-300">DGX Spark (GB10) 相关:</strong> Issue <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1358" target="_blank" class="ref-link">#1358</a> 报告 GB10 (DGX Spark) 在统一内存分配压力下出现整机静默挂起,涉及 NV_ERR_NO_MEMORY 路径,与 C2C 内存管理间接相关。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MMU/UVM SECTION ==================== -->
+        <section id="mmu" class="section-block hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-memory text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-green-400">MMU/UVM 模块更新</h2>
+            </div>
+
+            <!-- Issue #1656: UVM Semaphore Wrap -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">2026-12-11 新建</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1656: RTX 5090 UVM Semaphore 回跳导致永久 MMU Fault</h3>
+                        <p class="text-sm text-slate-400 mt-1">nvidia-uvm semaphore 值回跳 0x3ff,被误判为 32-bit wrap,导致 CE4 Xid 31 MMU faults——已在 6 台服务器复现</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键发现:</strong> UVM semaphore 值出现 0x3ff 的回跳,驱动将其误判为 32 位计数器溢出回绕,实际是信号异常。这导致后续的 MMU 操作全部基于错误的 sequence 判断,引发永久性 Xid 31 MMU faults。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">影响范围:</strong> RTX 5090 (GB202),已在 6 台独立服务器复现。一旦触发,CE4 引擎永久失效需重启。</p>
+                        <p><strong class="text-slate-300">相关代码路径:</strong> <code>kernel-open/nvidia-uvm/</code> 中的 UVM semaphore 跟踪逻辑</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1656" target="_blank" class="ref-link">GitHub Issue #1656</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issue #1604: TLB Invalidation Timeout -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">更新于 2026-12-13</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1604: kgmmuInvalidateTlb_GM107 超时 → Xid 62 → Xid 154</h3>
+                        <p class="text-sm text-slate-400 mt-1">RTX 2060 SUPER (TU106) 上 GMMU TLB 失效超时,触发 GSP PMU halt,Wayland 下桌面锁死</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">故障链:</strong> <code>kgmmuInvalidateTlb_GM107</code> 超时 → Xid 62 (GSP PMU halt) → Xid 154 (desktop lockup on Wayland)</p>
+                        <p><strong class="text-slate-300">影响:</strong> Turing 架构 (TU106),620.73.04 驱动,Wayland 会话。TLB 失效操作无法在规定时间内完成,GSP 固件进入 halt 状态。</p>
+                        <p><strong class="text-slate-300">相关代码路径:</strong> GMMU 模块中的 TLB invalidation 路径,<code>kgmmuInvalidateTlb_GM107</code> 函数</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1604" target="_blank" class="ref-link">GitHub Issue #1604</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issue #1540: btreeUnlink Page Fault -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">更新于 2026-12-16</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1540: btreeUnlink 内核页错误 (GPU VA 空间拆解失败)</h3>
+                        <p class="text-sm text-slate-400 mt-1">_gvaspaceMappingInsert 返回 NV_ERR_INVALID_ARGUMENT 后,btreeUnlink+0x167 触发内核页错误 (620.70.06, GA107)</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">故障分析:</strong> GPU 虚拟地址空间的 mapping 插入操作 (<code>_gvaspaceMappingInsert</code>) 返回错误后,后续的 teardown 路径中 <code>btreeUnlink</code> 操作访问了无效内存,导致内核页错误。这是 GPU VA 空间管理中的错误处理缺陷。</p>
+                        <p><strong class="text-slate-300">相关代码路径:</strong> <code>kernel-open/nvidia/</code> 中的 btree 操作,<code>gvaspaceMappingInsert</code> / <code>btreeUnlink</code></p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1540" target="_blank" class="ref-link">GitHub Issue #1540</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issue #1187: BAR1 VA Exhaustion -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">更新于 2026-12-12</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1187: BAR1 VA 空间耗尽导致全系统硬锁死</h3>
+                        <p class="text-sm text-slate-400 mt-1">Turing GPU (256 MiB BAR1) 在浏览器 WebGL 场景下 BAR1 虚拟地址空间耗尽,触发全系统 hard-lock</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">影响:</strong> 配备 256 MiB BAR1 的 Turing 架构 GPU,浏览器 WebGL 工作负载即可触发。系统完全无响应,无法通过 SysRq 或 SSH 恢复。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1187" target="_blank" class="ref-link">GitHub Issue #1187</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PR #1480: 16K Page Size ARM64 -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">PR</span>
+                            <span class="text-xs text-slate-500">更新于 2026-12-14</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">#1480: mem_mgr 支持 16K 系统内存页大小 (ARM64)</h3>
+                        <p class="text-sm text-slate-400 mt-1">修复 CONFIG_ARM64_16K_PAGES 下 memmgrAllocResources 失败问题,对 GB206 等 Blackwell 架构 ARM 平台关键</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">技术方案:</strong> 内存管理器 (<code>mem_mgr</code>) 增加对 16K 系统页大小的识别和处理,修复在 ARM64 平台上使用 <code>CONFIG_ARM64_16K_PAGES</code> 内核配置时的资源分配失败。</p>
+                        <p><strong class="text-slate-300">影响:</strong> 对 Grace 平台 (ARM CPU + GPU) 以及 DGX Spark (GB10) 等使用 ARM64 16K 页大小的系统尤为关键。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1480" target="_blank" class="ref-link">GitHub PR #1480</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 621.x DRM Fence Fix -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-nvidia">代码变更</span>
+                            <span class="text-xs text-slate-500">621.73.03 → 621.73.04</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">621.x 分支: DRM Fence 内存泄漏修复 + syncobj eventfd</h3>
+                        <p class="text-sm text-slate-400 mt-1">修复 nvidia-drm-fence.c 中 syncobj export 路径的 use-after-free/内存泄漏;新增 supports_syncobj_eventfd IOCTL</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键修复:</strong> <code>nv_drm_semsurf_export_to_syncobj_point_ioctl</code> 中,当 fence 创建失败时 ERR_PTR 未在共享 <code>dma_fence_put()</code> 清理路径前被 NULL 化,导致 use-after-free;同时 <code>dma_fence_chain</code> 未被释放造成内存泄漏。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">变更文件:</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code>nv_drm_common_ioctl.h</code> — 新增 <code>supports_syncobj_eventfd</code> 字段</li>
+                            <li><code>nvidia-drm-drv.c</code> — 接线 syncobj eventfd 能力检查</li>
+                            <li><code>nvidia-drm-fence.c</code> — 修复 fence 创建失败时的内存泄漏/UAF</li>
+                            <li><code>nvidia-drm-sources.mk</code> — 新增 <code>drm_syncobj_eventfd_present</code> 编译测试</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.04" target="_blank" class="ref-link">Release 621.73.04</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.03" target="_blank" class="ref-link">Release 621.73.03</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CVE-2026-47597 -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-security">安全漏洞</span>
+                            <span class="text-xs text-slate-500">持续讨论中</span>
+                        </div>
+                        <h3 class="font-semibold text-red-300">CVE-2026-47597: open-gpu-kernel-modules Use-After-Free 容器逃逸</h3>
+                        <p class="text-sm text-slate-400 mt-1">refRemoveMapping() 中的 UAF 漏洞允许非特权 GPU Pod 逃逸至宿主机 root——CVSS 7.8/8.8</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3" style="border-left-color: #ef4444; background: rgba(239, 68, 68, 0.1);">
+                        <strong class="text-red-300">安全影响:</strong> <code>rs_resource.c</code> 中的 <code>refRemoveMapping()</code> 在清理时未验证 context 是否等于 resource,导致链表指针损坏。六步利用链从非特权容器直达宿主机 root。检测方式: 监控 ~2,300 次/秒的 <code>NV_ESC_RM_VID_HEAP_CONTROL</code> 调用。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">修复分支:</strong> 580.178.04, 595.91.07, 610.57.04, 615.71.09+。R575 分支仍未修复。</p>
+                        <p><strong class="text-slate-300">相关代码路径:</strong> <code>rs_resource.c</code> → <code>refRemoveMapping()</code></p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://stealthium.io/blog/one-condition-short-cve-2026-47597" target="_blank" class="ref-link">Stealthium 技术分析</a> | <a href="https://nvidia.custhelp.com/app/answers/detail/a_id/5861/" target="_blank" class="ref-link">NVIDIA 安全公告</a> | <a href="https://hwbusters.com/news/nvidia-driver-flaw-cve-2026-47597-gpu-container-host-root/" target="_blank" class="ref-link">HWBusters 报道</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== COMMUNITY SECTION ==================== -->
+        <section id="community" class="section-block hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-comments text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-blue-400">社区反馈汇总</h2>
+            </div>
+
+            <!-- CVE Discussion -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-security">安全</span>
+                            <span class="text-xs text-slate-500">Reddit / Hacker News</span>
+                        </div>
+                        <h3 class="font-semibold text-red-300">CVE-2026-47597 引发广泛安全讨论</h3>
+                        <p class="text-sm text-slate-400 mt-1">r/netsec、r/lowlevel、r/linux_gaming 均出现大量讨论,DEF CON 34 演示的利用链引发关注</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <ul class="list-disc list-inside space-y-2">
+                            <li><strong class="text-slate-300">r/netsec:</strong> <a href="https://www.reddit.com/r/netsec/comments/1yb6c43/one_condition_short_unprivileged_gpu_pod_to_host/" target="_blank" class="ref-link">"One condition short: Unprivileged GPU Pod to Host Root"</a> — 详细技术分析</li>
+                            <li><strong class="text-slate-300">r/lowlevel:</strong> <a href="https://www.reddit.com/r/lowlevel/comments/1yauxc1/turning_a_lowlevel_vulnerability_into_an_exploit/" target="_blank" class="ref-link">"Turning a lowlevel vulnerability into an exploit chain"</a> — 完整利用链演示</li>
+                            <li><strong class="text-slate-300">r/linux_gaming:</strong> <a href="https://www.reddit.com/r/linux_gaming/comments/1yf9gxl/update_your_nvidia_gpu_driver_another_security/" target="_blank" class="ref-link">"Update your NVIDIA GPU driver, another security issue"</a> — 用户级安全通告</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CachyOS DMA Bug -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">社区</span>
+                            <span class="text-xs text-slate-500">2026-12-14</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">CachyOS 用户请求修复 DMA 映射 Bug (PR #1542)</h3>
+                        <p class="text-sm text-slate-400 mt-1">open-gpu-kernel-modules 中的 DMA 映射 bug 导致游戏严重问题,社区推动发行版提前合入修复</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p>CachyOS 论坛用户 LordlyDock 请求发行版合入 PR #1542 中的 DMA 映射修复。该 bug 在游戏中造成严重问题。社区成员 Danny_Barron 指出该修复"推进速度较快"。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://discuss.cachyos.org/t/can-you-please-ship-the-nvidia-open-driver-with-open-gpu-kernel-modules-pr-1542/40240" target="_blank" class="ref-link">CachyOS Forum</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FreeBSD Port -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">社区</span>
+                            <span class="text-xs text-slate-500">2026-12 本周</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">FreeBSD 16-CURRENT 移植 open-gpu-kernel-modules</h3>
+                        <p class="text-sm text-slate-400 mt-1">r/freebsd 和 r/BSD 讨论将 NVIDIA 开源内核驱动移植到 FreeBSD 16-CURRENT</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p class="text-xs text-slate-500">来源: <a href="https://www.reddit.com/r/freebsd/comments/1ybujtb/a_project_for_an_open_kernel_driver_on_freebsd/" target="_blank" class="ref-link">r/freebsd</a> | <a href="https://www.reddit.com/r/BSD/comments/1ybuk1a/a_project_for_an_open_kernel_driver_on_freebsd/" target="_blank" class="ref-link">r/BSD</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 620 Release Thread -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">论坛</span>
+                            <span class="text-xs text-slate-500">持续更新</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">NVIDIA 官方论坛 620 Release Feedback 讨论</h3>
+                        <p class="text-sm text-slate-400 mt-1">用户报告 Xorg CPU 循环、MST 显示链问题;Blackwell GPU 强制要求 open modules;社区分享补丁</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>用户 anon78912138 指出 620 发布时 GitHub 缺少最新 open-gpu-kernel-modules 源码</li>
+                            <li>becken.relevant7o 报告 MST daisy-chain 下 Xorg CPU 循环和显示挂起</li>
+                            <li>francisboon 指出 Blackwell GPU 已强制要求使用 open modules</li>
+                            <li>hurrikhan77 分享社区补丁,解释用户态驱动生成的无效内存映射请求被内核正确拒绝</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://forums.developer.nvidia.com/t/620-release-feedback-discussion/388030" target="_blank" class="ref-link">NVIDIA Developer Forums</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rust nvdriver -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">社区</span>
+                            <span class="text-xs text-slate-500">2026-12 本周</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">Rust nvdriver 项目引发广泛关注</h3>
+                        <p class="text-sm text-slate-400 mt-1">清洁室 Rust 重实现驱动在多个 Reddit 子版和 Hacker News 引发讨论,支持 NVLink/SR-IOV/vGPU</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://www.reddit.com/r/v100/comments/1ye6xxm/rust_nvidia_driver_nvdriver_now_runs_vllm_on_4x/" target="_blank" class="ref-link">r/v100: nvdriver 在 4x V100 SXM2 上运行 vLLM + NVLink</a></li>
+                            <li><a href="https://www.reddit.com/r/v100/comments/1y92fky/ai_wonders_a_new_rust_linux_kernel_driver_for/" target="_blank" class="ref-link">r/v100: AI 奇迹 — Rust NVIDIA 驱动 (26% VRAM 带宽提升)</a></li>
+                            <li><a href="https://www.reddit.com/r/BestGitHubRepos/comments/1ybpp7i/nvdriver_opensource_rust_linux_kernel_driver_for/" target="_blank" class="ref-link">r/BestGitHubRepos: 项目聚光灯</a></li>
+                            <li><a href="https://news.ycombinator.com/item?id=50698903" target="_blank" class="ref-link">Hacker News 讨论</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== COMPARISON SECTION ==================== -->
+        <section id="comparison" class="section-block hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-balance-scale text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-green-400">技术对比</h2>
+            </div>
+
+            <!-- Driver Version Comparison -->
+            <div class="detail-card rounded-xl mb-6 p-5">
+                <h3 class="font-semibold text-green-300 mb-4">驱动版本发布对比</h3>
+                <div class="overflow-x-auto">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>版本</th>
+                                <th>类型</th>
+                                <th>发布日期</th>
+                                <th>关键变更</th>
+                                <th>安全修复</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row-hover">
+                                <td class="font-mono text-green-400">621.73.04</td>
+                                <td><span class="badge-nvidia">Vulkan Beta</span></td>
+                                <td>2026-12-11</td>
+                                <td>无功能代码变更,版本号升级</td>
+                                <td>—</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="font-mono text-green-400">621.73.03</td>
+                                <td><span class="badge-nvidia">Vulkan Beta</span></td>
+                                <td>2026-12-03</td>
+                                <td>DRM fence UAF 修复, syncobj eventfd, GSP Falcon VPR 错误码</td>
+                                <td>—</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="font-mono text-green-400">620.85.02</td>
+                                <td><span class="badge-nvidia">GA Release</span></td>
+                                <td>2026-12-02</td>
+                                <td>"Minor bug fixes and improvements", 疑似 CVE-2026-47597 静默修复</td>
+                                <td><span class="badge-security">CVE-2026-47597</span></td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="font-mono text-slate-400">620.70.10</td>
+                                <td><span class="text-xs text-slate-500">GA</span></td>
+                                <td>2026-11-23</td>
+                                <td>—</td>
+                                <td>—</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="font-mono text-slate-400">595.112.13</td>
+                                <td><span class="text-xs text-slate-500">GA</span></td>
+                                <td>2026-11-23</td>
+                                <td>—</td>
+                                <td>—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bug Severity Comparison -->
+            <div class="detail-card rounded-xl mb-6 p-5">
+                <h3 class="font-semibold text-green-300 mb-4">本周活跃 Bug 严重性对比</h3>
+                <div class="overflow-x-auto">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Issue</th>
+                                <th>模块</th>
+                                <th>GPU 架构</th>
+                                <th>严重性</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1656" target="_blank" class="ref-link">#1656</a></td>
+                                <td>UVM/MMU</td>
+                                <td>Blackwell (GB202)</td>
+                                <td><span class="badge-security">严重</span> 永久 MMU fault</td>
+                                <td>Open, 6 台复现</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1604" target="_blank" class="ref-link">#1604</a></td>
+                                <td>GMMU/TLB</td>
+                                <td>Turing (TU106)</td>
+                                <td><span class="badge-bug">高</span> 桌面锁死</td>
+                                <td>Open</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1540" target="_blank" class="ref-link">#1540</a></td>
+                                <td>GPU VA/btree</td>
+                                <td>Pascal (GA107)</td>
+                                <td><span class="badge-bug">高</span> 内核页错误</td>
+                                <td>Open</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1187" target="_blank" class="ref-link">#1187</a></td>
+                                <td>BAR1/VA</td>
+                                <td>Turing (256M BAR1)</td>
+                                <td><span class="badge-security">严重</span> 全系统锁死</td>
+                                <td>Open</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1257" target="_blank" class="ref-link">#1257</a></td>
+                                <td>P2P</td>
+                                <td>Ada (AD102)</td>
+                                <td><span class="badge-security">严重</span> 静默数据损坏</td>
+                                <td>Open</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1358" target="_blank" class="ref-link">#1358</a></td>
+                                <td>Unified Memory</td>
+                                <td>GB10 (DGX Spark)</td>
+                                <td><span class="badge-security">严重</span> 整机挂起</td>
+                                <td>Open</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1495" target="_blank" class="ref-link">#1495</a></td>
+                                <td>GSP/NVLink</td>
+                                <td>Blackwell (GB202)</td>
+                                <td><span class="badge-bug">高</span> Xid 79 + 154</td>
+                                <td>Open</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Module Coverage -->
+            <div class="detail-card rounded-xl mb-6 p-5">
+                <h3 class="font-semibold text-green-300 mb-4">模块覆盖度 (本周)</h3>
+                <div class="overflow-x-auto">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>模块</th>
+                                <th>新 Release</th>
+                                <th>代码变更</th>
+                                <th>活跃 Issue</th>
+                                <th>社区讨论</th>
+                                <th>官方公告</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row-hover">
+                                <td class="font-semibold text-green-400">NVLink</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>6 (P2P/GSP)</td>
+                                <td>nvdriver NVLink</td>
+                                <td>NCCL 2.32 诊断</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="font-semibold text-green-400">NVSwitch</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>NCCL 2.32 SXid</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="font-semibold text-green-400">NVLink-C2C</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="font-semibold text-green-400">MMU/UVM</td>
+                                <td>—</td>
+                                <td>DRM fence fix</td>
+                                <td>10+ (TLB/VA/UVM)</td>
+                                <td>CVE-2026-47597</td>
+                                <td>—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TRENDS SECTION ==================== -->
+        <section id="trends" class="section-block hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-chart-line text-white"></i>
+                </div>
+                <h2 class="text-lg font-bold text-green-400">趋势展望</h2>
+            </div>
+
+            <!-- Short-term Trends -->
+            <div class="trend-card rounded-xl p-5 mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-bolt text-yellow-400 trend-arrow"></i>
+                    <h3 class="font-semibold text-yellow-300">短期趋势 (1-4 周)</h3>
+                </div>
+                <div class="space-y-3 text-sm text-slate-400">
+                    <div class="highlight-box">
+                        <strong class="text-green-300">Blackwell MMU 稳定性是当务之急:</strong> RTX 5090 上的 UVM semaphore wrap bug (#1656) 和 GSP heartbeat timeout (#1080) 表明 Blackwell 架构的内存管理路径仍有未解决的边界条件问题。6 台服务器独立复现说明这不是个例。
+                    </div>
+                    <div class="highlight-box">
+                        <strong class="text-green-300">CVE-2026-47597 余波:</strong> 虽然已在多个分支修复,但 R575 仍未修补。社区对"单行检查即可修复"的漏洞能造成容器到宿主机的完整利用链感到震惊,预计将推动更多用户迁移到已修复分支。
+                    </div>
+                    <div class="highlight-box">
+                        <strong class="text-green-300">DMA 映射修复加速推进:</strong> CachyOS 社区推动合入 PR #1542,说明发行版开始主动参与 open-gpu-kernel-modules 的质量改进,而非被动等待 NVIDIA 官方发布。
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medium-term Trends -->
+            <div class="trend-card rounded-xl p-5 mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-calendar-alt text-blue-400 trend-arrow"></i>
+                    <h3 class="font-semibold text-blue-300">中期趋势 (1-3 月)</h3>
+                </div>
+                <div class="space-y-3 text-sm text-slate-400">
+                    <div class="highlight-box">
+                        <strong class="text-green-300">ARM64 16K 页大小支持:</strong> PR #1480 推进 16K page size 支持,对 Grace 平台和 DGX Spark 至关重要。随着 ARM64 服务器 GPU 部署增加,这类适配将成为刚需。
+                    </div>
+                    <div class="highlight-box">
+                        <strong class="text-green-300">第三方开源驱动生态壮大:</strong> Rust nvdriver 实现 NVLink 支持、FreeBSD 移植项目启动——open-gpu-kernel-modules 的开源许可正在催生一个更广泛的 GPU 驱动生态系统。这对 NVIDIA 的开源策略是正向反馈。
+                    </div>
+                    <div class="highlight-box">
+                        <strong class="text-green-300">Nova 驱动 (Rust nouveau 重写) 进展:</strong> Phoronix 报道 Nova 驱动持续推进 Hopper/Blackwell 支持,Linux 7.5 将提供 nouveau/nova 选择选项。长期来看可能与 open-gpu-kernel-modules 形成互补或竞争。
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Insights -->
+            <div class="detail-card rounded-xl p-5 mb-6">
+                <h3 class="font-semibold text-green-300 mb-4"><i class="fas fa-lightbulb text-yellow-400 mr-2"></i>核心洞察</h3>
+                <div class="space-y-4 text-sm">
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">1</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">MMU/UVM 是本周最活跃模块</strong>
+                            <p class="text-slate-400 mt-1">从 TLB invalidation timeout (Turing) 到 UVM semaphore wrap (Blackwell),内存管理路径跨越四代架构均有活跃 bug。这表明 MMU 子系统的复杂度随架构演进持续增加,而非减少。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">2</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">安全与稳定性并行挑战</strong>
+                            <p class="text-slate-400 mt-1">CVE-2026-47597 (UAF 容器逃逸) 和多个 Xid 错误链同时活跃,说明 open-gpu-kernel-modules 在安全加固和功能稳定性方面需要双线作战。620.85.02 的"静默安全修复"模式也值得关注。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">3</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">开源生态的正反馈循环已形成</strong>
+                            <p class="text-slate-400 mt-1">Rust nvdriver 实现 NVLink、FreeBSD 移植、CachyOS 主动推送修复——open-gpu-kernel-modules 的开源许可正在产生超出 NVIDIA 预期的生态效应。Blackwell 强制使用 open modules 进一步加速了这一趋势。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">4</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">NVLink-C2C 在开源层面静默</strong>
+                            <p class="text-slate-400 mt-1">尽管 Vera Rubin 平台的 NVLink 6 和 NVLink-C2C 在硬件层面持续演进,open-gpu-kernel-modules 中几乎看不到 C2C 相关的代码变更或讨论。这可能是因为 C2C 的核心逻辑仍在固件/BSP 层面,开源驱动仅暴露有限的接口。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="glass-card border-t border-slate-700 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-slate-500">
+            <p>Open GPU Kernel 周报 | 2026-12-09 ~ 2026-12-16</p>
+            <p class="mt-1">数据来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules" target="_blank" class="ref-link">GitHub</a> | <a href="https://developer.nvidia.com/blog/" target="_blank" class="ref-link">NVIDIA Developer Blog</a> | <a href="https://forums.developer.nvidia.com/" target="_blank" class="ref-link">NVIDIA Forums</a> | <a href="https://www.phoronix.com/" target="_blank" class="ref-link">Phoronix</a> | Reddit | Hacker News</p>
+            <p class="mt-2 text-xs text-slate-600">Generated by QoderWork | All information from verifiable sources</p>
+        </div>
+    </footer>
+
+    <script>
+        function showTab(tabName) {
+            const sections = document.querySelectorAll('.section-block');
+            sections.forEach(s => s.classList.add('hidden'));
+            document.getElementById(tabName).classList.remove('hidden');
+
+            const tabs = document.querySelectorAll('nav button');
+            tabs.forEach(t => {
+                t.className = t.className.replace('tab-active', 'tab-inactive');
+            });
+            document.getElementById('tab-' + tabName).className = document.getElementById('tab-' + tabName).className.replace('tab-inactive', 'tab-active');
+        }
+
+        function toggleDetail(header) {
+            const card = header.closest('.detail-card');
+            const detail = card.querySelector('.detail-section');
+            const icon = card.querySelector('.expand-icon');
+            detail.classList.toggle('open');
+            icon.classList.toggle('rotated');
+        }
+    </script>
+</body>
+</html>

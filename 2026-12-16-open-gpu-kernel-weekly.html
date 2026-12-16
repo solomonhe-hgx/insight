@@ -227,16 +227,18 @@
 
             <div class="detail-card rounded-xl mb-4 p-5">
                 <div class="highlight-box mb-3">
-                    <strong class="text-green-300">本周状态:</strong> NVLink-C2C 在本追踪周期 (2026-12-09 ~ 2026-12-16) 内无重大更新。GitHub 搜索 "c2c" 关键词返回零结果,NVIDIA 官方也无新公告。
+                    <strong class="text-green-300">本周状态:</strong> NVLink-C2C 在本追踪周期 (2026-12-09 ~ 2026-12-16) 内无仓库代码更新。GitHub 搜索 "c2c" 关键词返回零结果,NVIDIA 官方也无新公告。但 GB10 (Grace-Blackwell, C2C 统一内存) 稳定性线程 #1358 本周连续出现两日新复现报告,故障分类学成型。
                 </div>
                 <div class="text-sm text-slate-400 space-y-3">
-                    <p><strong class="text-slate-300">已有参考资源:</strong></p>
+                    <p><strong class="text-slate-300">#1358 本周新进展 (12-14/12-15, 24 条评论):</strong></p>
                     <ul class="list-disc list-inside space-y-1">
-                        <li>NVIDIA NVLink-C2C 产品页: <a href="https://www.nvidia.com/en-us/data-center/nvlink-c2c/" target="_blank" class="ref-link">nvidia.com/nvlink-c2c</a></li>
-                        <li>Vera Rubin 平台深度解析 (2026-01): <a href="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/" target="_blank" class="ref-link">NVIDIA Blog</a> — NVLink 6 提供 3.6 TB/s 双向带宽,NVLink-C2C 用于 Grace CPU 与 GPU 之间的 900 GB/s 一致性连接</li>
-                        <li>Vera Rubin NVL72 @ Hot Chips 2026: <a href="https://www.servethehome.com/nvidia-vera-rubin-nvl72-rack-at-hot-chips-2026/" target="_blank" class="ref-link">ServeTheHome</a></li>
+                        <li><b>新栈复现 (SvenDowideit, 12-14):</b> Gigabyte AI TOP ATOM (GB10, 121 GiB 统一内存), 驱动 580.196.07 + 内核 7.0.0-1027-nvidia——两次静默整机 wedge 均发生在 262144-token 模型加载 (纯 CPU 阶段) 期间: <code>NVRM: NV_ERR_NO_MEMORY (0x51) _memdescAllocInternal @ mem_desc.c:1359</code> 后 journal 戛然而止,需手动断电。</li>
+                        <li><b>可恢复变体:</b> 同机内存 PSI 从 43 涨至 98 持续 240 秒后触发内核全局 OOM killer (杀死 Xorg、gnome-shell 等),伴随 <code>NVRM: failed to copy out ioctl data</code>——RM 分配失败与内核 OOM 交织。</li>
+                        <li><b>故障分类学 (T-Web-Create, 12-14/15):</b> 划分出 RCU-stall 挂死 (无 NVRM 行) 与疑似电源事件 (无异常行 + 断电后约 38 秒自动重启) 等可判别子类,为社区自动化诊断提供规则。</li>
+                        <li>跨工作负载 (vLLM/hashcat/DeepSeek/Granite) 与跨驱动 (580.159~580.196、595.91.07) 均复现;容器内 <code>nvidia-smi</code> Memory-Usage 报 Not Supported,使按 "free VRAM" 预估的分配器在统一内存平台上无据可依。</li>
+                        <li>12-01 评论指出 #1620/#1621 (615 dmem cgroup 记账 backport 到 580, cudaMalloc 计入 <code>dmem.current</code>/<code>dmem.max</code>) 可实现容器级内存治理,但<b>记账是否足以阻止 wedge 仍未验证</b>。</li>
                     </ul>
-                    <p><strong class="text-slate-300">DGX Spark (GB10) 相关:</strong> Issue <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1358" target="_blank" class="ref-link">#1358</a> 报告 GB10 (DGX Spark) 在统一内存分配压力下出现整机静默挂起,涉及 NV_ERR_NO_MEMORY 路径,与 C2C 内存管理间接相关。</p>
+                    <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1358" target="_blank" class="ref-link">GitHub Issue #1358</a> | <a href="https://www.nvidia.com/en-us/data-center/nvlink-c2c/" target="_blank" class="ref-link">NVIDIA NVLink-C2C 产品页</a></p>
                 </div>
             </div>
         </section>
@@ -248,6 +250,37 @@
                     <i class="fas fa-memory text-white"></i>
                 </div>
                 <h2 class="text-lg font-bold text-green-400">MMU/UVM 模块更新</h2>
+            </div>
+
+            <!-- PR #1653: VMM Sub-page Partial Unmap -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">PR</span>
+                            <span class="text-xs text-slate-500">2026-12-10 新建</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">PR #1653: VirtualMemory 子页 Partial Unmap 导致 VASpace 静默损坏 (本周最重要修复方案)</h3>
+                        <p class="text-sm text-slate-400 mt-1">2MiB huge page 上的 sub-2MiB 部分解除映射引发 HW PTE 误删、映射树碰撞与整段 VA 泄漏——已在 RTX 4070 Ti SUPER + 620.85.02 实测复现</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键发现:</strong> <code>virtmemUnmapFrom_IMPL()</code> 在任意 <code>dmaOffset</code> 边界切分映射而不检查页对齐。当映射使用 2MiB huge page 时,partial unmap 产生两条静默损坏路径: (1) <code>dmaFreeMapping_GM107()</code> 按整页向外取整解除 HW PTE 并删除原映射后,右侧新映射注册与左半区碰撞,返回 <code>NV_ERR_INSERT_DUPLICATE_NAME</code> (<code>virtual_mem.c:1708</code>),留下悬空 <code>RsInterMapping</code>;(2) <code>vaspaceFree()</code> 释放整段 VA 分配而非子区间。修复方案: 在变更 VASpace 之前拒绝子页 partial unmap。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">三层取整不一致的根因:</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code>dmaFreeMapping_GM107()</code> 按 <code>pDmaMappingInfo-&gt;mapPageSize</code> 向外取整更新 <code>pVASBlock-&gt;pMapTree</code></li>
+                            <li><code>intermapRegisterDmaMapping()</code> 按 <code>memdescGetPageSize()</code> 向外取整索引 <code>pDmaMappingList</code></li>
+                            <li>本地 VA 管理路径下 <code>vaspaceFree(pVAS, vAddr)</code> 直接释放整个 VA 分配</li>
+                        </ul>
+                        <p><strong class="text-slate-300">影响范围:</strong> 所有通过 <code>NV01_MEMORY_VIRTUAL</code> 做 VA 子区间 unmap 的调用方 (UVM 卸载路径、外部 API 用户);GSP 启用环境。</p>
+                        <p><strong class="text-slate-300">相关代码路径:</strong> <code>src/nvidia/src/kernel/mem_mgr/virtual_mem.c</code></p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1653" target="_blank" class="ref-link">GitHub PR #1653</a></p>
+                    </div>
+                </div>
             </div>
 
             <!-- Issue #1656: UVM Semaphore Wrap -->
@@ -292,6 +325,7 @@
                     <div class="text-sm text-slate-400 space-y-2">
                         <p><strong class="text-slate-300">故障链:</strong> <code>kgmmuInvalidateTlb_GM107</code> 超时 → Xid 62 (GSP PMU halt) → Xid 154 (desktop lockup on Wayland)</p>
                         <p><strong class="text-slate-300">影响:</strong> Turing 架构 (TU106),620.73.04 驱动,Wayland 会话。TLB 失效操作无法在规定时间内完成,GSP 固件进入 halt 状态。</p>
+                        <p><strong class="text-slate-300">本周新数据点 (蔓延加速):</strong> (1) <b>RTX 3090 (GA102)——首个 Ampere 案例</b> (12-12, CachyOS + Hyprland, 620.73.04), Xid 62/154 序列与 Turing 完全一致;(2) <b>RTX 2070 + X11</b> (12-11, Ubuntu 26.04, 595.99.02)——此前所有报告均来自 Wayland,排除合成器因素;(3) GTX 1650 (12-06, NixOS + Umbriel)。跨版本跨度已达 595.84 → 595.99.02 → 620.70.06 → 620.73.04,多数发生于空闲桌面或 Electron/Chromium 轻负载。累计 9 条评论、5 代 GPU 证据链,尚无 NVIDIA 官方回应。</p>
                         <p><strong class="text-slate-300">相关代码路径:</strong> GMMU 模块中的 TLB invalidation 路径,<code>kgmmuInvalidateTlb_GM107</code> 函数</p>
                         <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1604" target="_blank" class="ref-link">GitHub Issue #1604</a></p>
                     </div>
@@ -356,39 +390,64 @@
                 </div>
                 <div class="detail-section px-5 pb-5">
                     <div class="text-sm text-slate-400 space-y-2">
-                        <p><strong class="text-slate-300">技术方案:</strong> 内存管理器 (<code>mem_mgr</code>) 增加对 16K 系统页大小的识别和处理,修复在 ARM64 平台上使用 <code>CONFIG_ARM64_16K_PAGES</code> 内核配置时的资源分配失败。</p>
+                        <p><strong class="text-slate-300">技术方案:</strong> 内存管理器 (<code>mem_mgr</code>) 增加对 16K 系统页大小的识别和处理,修复在 ARM64 平台上使用 <code>CONFIG_ARM64_16K_PAGES</code> 内核配置时的资源分配失败。根因: <code>_memmgrPickDefaultSysmemPageSize</code> (<code>mem_mgr.c</code>) 返回 <code>osGetPageSize()</code>=16384,而 <code>memmgrDeterminePageSize_IMPL</code> 的 switch 只认 4K/64K/128K/2M/512M/256G → <code>memmgrAllocResources</code> 失败 (0x40),设备无法初始化。</p>
+                        <p><strong class="text-slate-300">本周新验证 (12-14, RyanTheTide):</strong> <b>M5 Pro (T6050) + arm64 Linux 16K 页 + RTX 3050 (GA107) Thunderbolt 5 eGPU</b>,#1480 + #1482 backport 至 580.196.07——Vulkan compute 1,048,576 元素零失配、CUDA 视频解码 195 帧全部匹配 (含 4K HEVC)。至此验证矩阵覆盖 Blackwell (GB206) + Ampere (GA107) + M1 Max + M5 Pro 与 580/595/615 三代分支。</p>
                         <p><strong class="text-slate-300">影响:</strong> 对 Grace 平台 (ARM CPU + GPU) 以及 DGX Spark (GB10) 等使用 ARM64 16K 页大小的系统尤为关键。</p>
-                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1480" target="_blank" class="ref-link">GitHub PR #1480</a></p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1480" target="_blank" class="ref-link">GitHub PR #1480</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1482" target="_blank" class="ref-link">GitHub PR #1482 (Apple TB 根端口识别)</a></p>
                     </div>
                 </div>
             </div>
 
-            <!-- 621.x DRM Fence Fix -->
+            <!-- Issue #1670: udmabuf Cache Coherency -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">2026-12-13 新建</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1670: Vulkan udmabuf 导入 Non-snooped PCIe 访问与 64B Cache-line 静默损坏</h3>
+                        <p class="text-sm text-slate-400 mt-1">HOST_CACHED memory type 分配失败 + non-snoop PCIe 读到过期缓存行——静默数据损坏类问题</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">问题 (RTX 3060 Mobile, 620.85.02, 内核 7.3.6):</strong> 经 <code>VK_EXT_external_memory_dma_buf</code> 导入 udmabuf 时,(1) <code>vkGetMemoryFdPropertiesKHR</code> 报告的 HOST_CACHED 类型 (type 4) <code>vkAllocateMemory</code> 返回 <code>VK_ERROR_OUT_OF_DEVICE_MEMORY</code>;(2) 只能用 type 0 (无 HOST 标志) 导入时,GPU 发起 non-snooped PCIe 访问读取内核以 Write-Back 映射的 shmem 页,CPU→GPU 方向读到过期内存 (64 字节粒度),反向亦然。</p>
+                        <p><strong class="text-slate-300">分析:</strong> x86_64 上 <code>DMA_BUF_IOCTL_SYNC</code> 为 no-op,无标准途径刷一致性——本质是导入非 snoop 一致 dma_buf 时 memory type 能力与实际缓存语义不匹配。与 #1257 同属"无报错但数据错"类别,共同指向 PCIe non-snoop 路径的缓存一致性管理薄弱。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1670" target="_blank" class="ref-link">GitHub Issue #1670</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 621.73.04 Release Verification -->
             <div class="detail-card rounded-xl mb-4 overflow-hidden">
                 <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-2">
                             <span class="badge-nvidia">代码变更</span>
-                            <span class="text-xs text-slate-500">621.73.03 → 621.73.04</span>
+                            <span class="text-xs text-slate-500">621.73.03 → 621.73.04 (经 compare API 验证)</span>
                         </div>
-                        <h3 class="font-semibold text-green-300">621.x 分支: DRM Fence 内存泄漏修复 + syncobj eventfd</h3>
-                        <p class="text-sm text-slate-400 mt-1">修复 nvidia-drm-fence.c 中 syncobj export 路径的 use-after-free/内存泄漏;新增 supports_syncobj_eventfd IOCTL</p>
+                        <h3 class="font-semibold text-green-300">621.73.04 发布验证: 仅版本号更新, 无功能性代码变更</h3>
+                        <p class="text-sm text-slate-400 mt-1">tag diff 共 5 个文件 +15/-15 行,全部为版本字符串文件——本周 main 分支零提交</p>
                     </div>
                     <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
                 <div class="detail-section px-5 pb-5">
                     <div class="highlight-box mb-3">
-                        <strong class="text-green-300">关键修复:</strong> <code>nv_drm_semsurf_export_to_syncobj_point_ioctl</code> 中,当 fence 创建失败时 ERR_PTR 未在共享 <code>dma_fence_put()</code> 清理路径前被 NULL 化,导致 use-after-free;同时 <code>dma_fence_chain</code> 未被释放造成内存泄漏。
+                        <strong class="text-green-300">验证结论:</strong> 经 GitHub compare API 对 <code>621.73.03...621.73.04</code> 逐一核对,变更仅覆盖版本号文件 (+15/-15 行),无任何驱动功能代码改动。Vulkan Beta 分支的周更节奏本质是版本号滚动,真正的功能修复需等待 GA 分支 (620.85.x) 的下一次发布。
                     </div>
                     <div class="text-sm text-slate-400 space-y-2">
-                        <p><strong class="text-slate-300">变更文件:</strong></p>
+                        <p><strong class="text-slate-300">变更文件 (全部):</strong></p>
                         <ul class="list-disc list-inside space-y-1">
-                            <li><code>nv_drm_common_ioctl.h</code> — 新增 <code>supports_syncobj_eventfd</code> 字段</li>
-                            <li><code>nvidia-drm-drv.c</code> — 接线 syncobj eventfd 能力检查</li>
-                            <li><code>nvidia-drm-fence.c</code> — 修复 fence 创建失败时的内存泄漏/UAF</li>
-                            <li><code>nvidia-drm-sources.mk</code> — 新增 <code>drm_syncobj_eventfd_present</code> 编译测试</li>
+                            <li><code>README.md</code> (+3/-3) — 版本号标注</li>
+                            <li><code>kernel-open/Kbuild</code> (+1/-1) — 模块版本字符串</li>
+                            <li><code>src/common/inc/nvBldVer.h</code> (+8/-8) — 构建版本宏</li>
+                            <li><code>src/common/inc/nvUnixVersion.h</code> (+1/-1) — UNIX 版本宏</li>
+                            <li><code>version.mk</code> (+2/-2) — Makefile 版本变量</li>
                         </ul>
-                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.04" target="_blank" class="ref-link">Release 621.73.04</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.03" target="_blank" class="ref-link">Release 621.73.03</a></p>
+                        <p><strong class="text-slate-300">main 分支状态:</strong> 停留在 <code>f6913565e</code> (620.85.02, 2026-12-02), 本周零提交;621.73.04 分支仅含单个 squash commit <code>15904f536</code>。符合该仓库"一个驱动版本一个 commit"的发布惯例。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/compare/621.73.03...621.73.04" target="_blank" class="ref-link">GitHub compare 621.73.03...621.73.04</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.04" target="_blank" class="ref-link">Release 621.73.04</a> | <a href="https://developer.nvidia.com/vulkan-driver" target="_blank" class="ref-link">NVIDIA Vulkan Driver 支持页</a></p>
                     </div>
                 </div>
             </div>

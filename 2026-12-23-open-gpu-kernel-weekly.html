@@ -3,51 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NVIDIA Open GPU Kernel 周报 (2026-12-16 ~ 2026-12-23)</title>
+    <title>Open GPU Kernel 周报 (2026-12-16 ~ 2026-12-23)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: #e2e8f0; }
         .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.1); }
-        .nav-tab { transition: all 0.2s ease; cursor: pointer; border-bottom: 3px solid transparent; }
-        .nav-tab:hover { background: rgba(118, 185, 0, 0.1); }
-        .nav-tab.active { border-bottom-color: #76b900; background: rgba(118, 185, 0, 0.1); }
-        .module-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); transition: all 0.2s ease; }
-        .module-card:hover { border-color: rgba(118, 185, 0, 0.4); box-shadow: 0 4px 20px rgba(118, 185, 0, 0.15); }
+        .tab-active { background: linear-gradient(135deg, rgba(118, 185, 0, 0.2), rgba(118, 185, 0, 0.05)); border-bottom: 3px solid #76b900; color: #76b900; font-weight: 600; }
+        .tab-inactive { border-bottom: 3px solid transparent; color: #94a3b8; }
+        .tab-inactive:hover { background: rgba(148, 163, 184, 0.1); color: #e2e8f0; }
+        .detail-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); transition: all 0.3s ease; }
+        .detail-card:hover { border-color: rgba(118, 185, 0, 0.4); box-shadow: 0 4px 20px rgba(118, 185, 0, 0.1); }
         .ref-link { color: #60a5fa; text-decoration: none; border-bottom: 1px dashed #60a5fa; transition: all 0.2s; }
         .ref-link:hover { color: #93c5fd; border-bottom-color: #93c5fd; }
         .highlight-box { border-left: 4px solid #76b900; background: rgba(118, 185, 0, 0.1); padding: 1rem 1.25rem; border-radius: 0 0.5rem 0.5rem 0; }
+        .badge-nvidia { background: linear-gradient(135deg, #76b900, #5a8f00); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-community { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-security { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-bug { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .badge-pr { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .metric-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); }
+        .comparison-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .comparison-table th { background: rgba(118, 185, 0, 0.2); padding: 0.75rem 1rem; text-align: left; font-weight: 600; color: #76b900; border-bottom: 2px solid rgba(118, 185, 0, 0.3); }
+        .comparison-table td { padding: 0.75rem 1rem; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+        .table-row-hover:hover { background: rgba(148, 163, 184, 0.05); }
+        .trend-card { background: linear-gradient(135deg, rgba(118, 185, 0, 0.1) 0%, rgba(30, 41, 59, 0.5) 100%); border: 1px solid rgba(118, 185, 0, 0.3); }
+        .expand-icon { transition: transform 0.3s ease; }
+        .expand-icon.rotated { transform: rotate(180deg); }
+        .detail-section { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease; opacity: 0; }
+        .detail-section.open { max-height: 2000px; opacity: 1; }
+        .trend-arrow { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
         .section-block { animation: fadeIn 0.5s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .badge-nvidia { background: linear-gradient(135deg, #76b900, #5a8f00); padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; color: white; }
-        .badge-vulkan { background: linear-gradient(135deg, #dc2626, #991b1b); padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; color: white; }
-        .badge-bug { background: linear-gradient(135deg, #f59e0b, #d97706); padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; color: white; }
-        .badge-security { background: linear-gradient(135deg, #ef4444, #b91c1c); padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; color: white; }
-        .badge-nvlink { background: linear-gradient(135deg, #06b6d4, #0891b2); padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; color: white; }
-        .badge-mmu { background: linear-gradient(135deg, #8b5cf6, #6d28d9); padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; color: white; }
-        .badge-c2c { background: linear-gradient(135deg, #ec4899, #be185d); padding: 0.2rem 0.6rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; color: white; }
-        .metric-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.15); }
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #1e293b; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-        .comparison-table th { background: rgba(118, 185, 0, 0.2); }
-        .comparison-table tr:hover { background: rgba(148, 163, 184, 0.05); }
-        .trend-card { background: linear-gradient(135deg, rgba(118, 185, 0, 0.1) 0%, rgba(30, 41, 59, 0.5) 100%); border: 1px solid rgba(118, 185, 0, 0.3); }
-        .expand-icon { transition: transform 0.3s ease; }
-        .expand-icon.rotated { transform: rotate(180deg); }
-        .detail-section { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
-        .detail-section.expanded { max-height: 2000px; }
-        .table-row-hover:hover { background: rgba(118, 185, 0, 0.05); }
-        .trend-arrow { animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
         h3 { font-size: 1.125rem; }
         h4 { font-size: 1rem; }
     </style>
 </head>
 <body class="text-slate-200">
 
+    <!-- ==================== HEADER ==================== -->
     <header class="sticky top-0 z-50 glass-card border-b border-slate-700">
         <div class="max-w-7xl mx-auto px-4 py-4">
             <div class="flex items-center justify-between flex-wrap gap-4">
@@ -56,42 +56,43 @@
                         <i class="fas fa-microchip text-white text-lg"></i>
                     </div>
                     <div>
-                        <h1 class="text-xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">NVIDIA Open GPU Kernel 周报</h1>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">Open GPU Kernel 周报</h1>
                         <p class="text-xs text-slate-400">2026-12-16 ~ 2026-12-23 | NVLink / NVSwitch / NVLink-C2C / MMU</p>
                     </div>
                 </div>
                 <div class="flex gap-3 flex-wrap">
-                    <div class="metric-card px-4 py-2 rounded-lg bg-gradient-to-r from-green-500/10 to-emerald-700/10 border border-green-500/20">
-                        <div class="text-xs text-slate-400">新发布</div>
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">新 Release</div>
                         <div class="text-lg font-bold text-green-400">1</div>
                     </div>
-                    <div class="metric-card px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500/10 to-orange-700/10 border border-amber-500/20">
-                        <div class="text-xs text-slate-400">新增 Issues</div>
-                        <div class="text-lg font-bold text-amber-400">9</div>
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">本周新 Issues</div>
+                        <div class="text-lg font-bold text-amber-400">12</div>
                     </div>
-                    <div class="metric-card px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500/10 to-blue-700/10 border border-cyan-500/20">
-                        <div class="text-xs text-slate-400">NVLink 相关</div>
-                        <div class="text-lg font-bold text-cyan-400">1</div>
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">本周新 PRs（合并 0）</div>
+                        <div class="text-lg font-bold text-purple-400">12</div>
                     </div>
-                    <div class="metric-card px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500/10 to-violet-700/10 border border-purple-500/20">
-                        <div class="text-xs text-slate-400">MMU/Memory</div>
-                        <div class="text-lg font-bold text-purple-400">4</div>
+                    <div class="metric-card px-4 py-2 rounded-lg">
+                        <div class="text-xs text-slate-400">Open Issues</div>
+                        <div class="text-lg font-bold text-blue-400">594</div>
                     </div>
                 </div>
             </div>
         </div>
     </header>
 
+    <!-- ==================== NAVIGATION TABS ==================== -->
     <nav class="sticky top-[72px] z-40 glass-card border-b border-slate-700">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex gap-1 overflow-x-auto py-2 text-sm">
-                <button onclick="showTab('nvlink')" id="tab-nvlink" class="tab-active nav-tab active px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-link mr-2"></i>NVLink</button>
-                <button onclick="showTab('nvswitch')" id="tab-nvswitch" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-network-wired mr-2"></i>NVSwitch</button>
-                <button onclick="showTab('nvlink-c2c')" id="tab-nvlink-c2c" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-microchip mr-2"></i>NVLink C2C</button>
-                <button onclick="showTab('mmu')" id="tab-mmu" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-memory mr-2"></i>MMU/UVM</button>
-                <button onclick="showTab('community')" id="tab-community" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-comments mr-2"></i>社区反馈</button>
-                <button onclick="showTab('comparison')" id="tab-comparison" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-balance-scale mr-2"></i>技术对比</button>
-                <button onclick="showTab('trends')" id="tab-trends" class="nav-tab px-4 py-2 rounded-t-lg font-medium whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>趋势展望</button>
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap gap-2">
+                <button onclick="showTab('nvlink')" id="tab-nvlink" class="tab-active px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-link mr-1"></i> NVLink</button>
+                <button onclick="showTab('nvswitch')" id="tab-nvswitch" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-network-wired mr-1"></i> NVSwitch</button>
+                <button onclick="showTab('nvlink-c2c')" id="tab-nvlink-c2c" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-microchip mr-1"></i> NVLink C2C</button>
+                <button onclick="showTab('mmu')" id="tab-mmu" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-memory mr-1"></i> MMU/UVM</button>
+                <button onclick="showTab('community')" id="tab-community" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-comments mr-1"></i> 社区反馈</button>
+                <button onclick="showTab('comparison')" id="tab-comparison" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-balance-scale mr-1"></i> 技术对比</button>
+                <button onclick="showTab('trends')" id="tab-trends" class="tab-inactive px-4 py-2 rounded-lg text-sm transition-all"><i class="fas fa-chart-line mr-1"></i> 趋势展望</button>
             </div>
         </div>
     </nav>
@@ -101,743 +102,825 @@
         <!-- ==================== NVLINK SECTION ==================== -->
         <section id="nvlink" class="section-block">
             <div class="flex items-center gap-3 mb-6">
-                <div class="w-8 h-8 bg-gradient-to-br from-cyan-500 to-cyan-700 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
                     <i class="fas fa-link text-white"></i>
                 </div>
-                <h2 class="text-lg font-bold text-cyan-400">NVLink 模块更新</h2>
+                <h2 class="text-lg font-bold text-green-400">NVLink 模块更新</h2>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('nvlink-1')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-nvlink">NVLink</span>
-                        <span class="badge-bug">Bug</span>
-                        <h3 class="font-semibold text-cyan-300">Issue #1703: 多GPU NVLink 能力查询导致 RPC 轮询死锁</h3>
+            <!-- 621.73.07 Vulkan beta -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-nvidia">NVIDIA 官方</span>
+                            <span class="text-xs text-slate-500">2026-12-18</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">新 Vulkan beta 预发布 tag 621.73.07 发布</h3>
+                        <p class="text-sm text-slate-400 mt-1">本周仓库唯一新 release;main 分支仍为 620.85.02 快照(12-02),本周零提交;稳定版 Latest 仍为 620.85.02</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-nvlink-1"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-cyan-300">关键发现:</strong> _kgspRpcRecvPoll 函数在持有 RM read lock 时无限自旋,阻止显示服务获取资源,导致 GNOME 桌面完全冻结。影响双 RTX 2080 Ti 配置,驱动版本 595.104.02。
-                </div>
-                <div class="detail-section" id="detail-nvlink-1">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">问题详情:</strong>
-                            <p class="text-slate-400 mt-1">当远程桌面应用尝试初始化视频编码时,触发间歇性内核冻结。内核线程进入永不返回的系统调用,占用 100% CPU 并锁定整个系统。根本原因是多 GPU NVLink 能力查询的 RPC 轮询例程缺少超时机制。</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">影响范围:</strong>
-                            <p class="text-slate-400 mt-1">双 RTX 2080 Ti (NVLink 桥接), 驱动 595.104.02 open kernel modules</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">代码路径:</strong>
-                            <p class="text-slate-400 mt-1 font-mono text-xs">_kgspRpcRecvPoll → RM read lock → 无超时 → 桌面冻结</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1703" target="_blank" class="ref-link">GitHub Issue #1703</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> 621.73.07 于 12-18 发布(签名 commit <code class="text-xs">e1c62f6</code>,发布者 Russell Chou),release notes 仅指向 NVIDIA Vulkan Driver Support 页面,并注明 Vulkan beta 侧重实验性 Vulkan 特性/修复、不含 GA 版本中的其他修复。仓库 main 分支维持"每版本一个快照 commit"的节奏,本周无代码提交(HEAD 仍为 <code class="text-xs">f691356</code> = 620.85.02,12-02)。
                     </div>
-                </div>
-            </div>
-
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('nvlink-2')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-nvlink">NVLink</span>
-                        <span class="badge-nvidia">生态</span>
-                        <h3 class="font-semibold text-cyan-300">NVIDIA 官方博客: NVLink + NVSwitch 加速 LLM 推理</h3>
-                    </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-nvlink-2"></i>
-                </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-cyan-300">核心数据:</strong> Hopper (H100/H200) 第四代 NVLink 提供 900 GB/s 非阻塞带宽/GPU; Blackwell (GB200 NVL72) 第五代 NVLink 提供 1,800 GB/s/GPU,72 GPU 作为单一加速器运行。
-                </div>
-                <div class="detail-section" id="detail-nvlink-2">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">性能对比:</strong>
-                            <p class="text-slate-400 mt-1">20GB 数据传输:点对点 150ms vs NVSwitch 22ms。Llama 3.1 70B 推理,H200 NVSwitch 拓扑比点对点连接吞吐量高 1.5x。</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">技术要点:</strong>
-                            <p class="text-slate-400 mt-1">Tensor Parallelism 中 all-to-all reduction 前 GPU 核心空闲等待;70B 模型单次查询每 GPU 需 20GB TP 同步数据。集中式 Switch 拓扑提供非阻塞带宽,不受通信 GPU 数量影响。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://developer.nvidia.com/blog/nvidia-nvlink-and-nvidia-nvswitch-supercharge-large-language-model-inference/" target="_blank" class="ref-link">NVIDIA Developer Blog</a>
-                        </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">版本时间线(倒序):</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>621.73.07 (12-18, Vulkan beta 预发布) — 本周新发布</li>
+                            <li>621.73.04 (12-11)、621.73.03 (12-04) — 上一窗口</li>
+                            <li>620.85.02 (12-02) — 仍标记为 Latest 稳定版</li>
+                            <li>数据中心分支 620.70.10 / 595.112.13 / 580.196.11 (均为 11-23) — 本窗口前</li>
+                        </ul>
+                        <p><strong class="text-slate-300">备注:</strong> issue <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1703" target="_blank" class="ref-link">#1703</a> 提到存在 595.104.02 数据中心 595 分支版本,该 tag 未出现在 releases 第一页,<em>未确认是否正式发布</em>。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases" target="_blank" class="ref-link">Releases</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.07" target="_blank" class="ref-link">tag 621.73.07</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/commits/main" target="_blank" class="ref-link">commits/main</a></p>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4 border-dashed !border-slate-600">
-                <div class="flex items-center gap-3">
-                    <span class="text-slate-500"><i class="fas fa-info-circle mr-2"></i></span>
-                    <p class="text-slate-500 text-sm">本周 NVLink 模块无新版本发布。open-gpu-kernel-modules 仓库中 NVLink 相关代码无新 commit。上述 Issue #1703 为社区报告的 NVLink 相关 bug。</p>
+            <!-- #1703 NVLink P2P deadlock -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">2026-12-21 创建</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1703: 595.104.02 NVLink P2P 链路训练触发 RM 锁死循环,桌面冻结</h3>
+                        <p class="text-sm text-slate-400 mt-1">2x RTX 2080 Ti 多 GPU 系统,NVENC 初始化触发 P2P caps 查询,线程持 RM 读锁在 _kgspRpcRecvPoll 中死循环</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-amber-300">关键亮点:</strong> 偶发内核死锁,调用链穿过 NVLink 链路训练核心路径 — <code class="text-xs">cliresCtrlCmdSystemGetP2pCapsMatrix_IMPL → CliGetSystemP2pCaps → p2pGetCapsStatus → knvlinkTrainP2pLinksToActive_IMPL → nvlink_lib_train_links_from_swcfg_to_active → nvlink_core_train_intranode_conns_from_swcfg_to_active_legacy → nvlink_core_poll_rx_sublink_state → _kgspRpcRecvPoll</code>,线程持 RM 读锁死循环导致桌面冻死。环境: Ubuntu 26.04 / kernel 7.0.0-48 / 595.104.02 open。尚无 NVIDIA 回复。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">涉及代码路径(函数名):</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code class="text-xs">knvlinkTrainP2pLinksToActive_IMPL</code> — 内核 NVLink P2P 链路训练入口</li>
+                            <li><code class="text-xs">nvlink_core_train_intranode_conns_from_swcfg_to_active_legacy</code> — 节点内连接 swcfg→active 训练</li>
+                            <li><code class="text-xs">nvlink_core_poll_rx_sublink_state</code> — RX sublink 状态轮询(死锁最终位置)</li>
+                            <li><code class="text-xs">_kgspRpcRecvPoll</code> — GSP RPC 接收轮询(持 RM 锁自旋)</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1703" target="_blank" class="ref-link">Issue #1703</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vera Rubin production / NVLink midplane -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-nvidia">生态新闻</span>
+                            <span class="text-xs text-slate-500">2026-12-21/22 媒体转述</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">Vera Rubin 全面投产,NVLink 中板互联进入 2027 卫星级部署阶段</h3>
+                        <p class="text-sm text-slate-400 mt-1">黄仁勋年终信(媒体转述):NVL72 机柜 72 颗 Rubin GPU + 36 颗 Vera CPU 经 NVLink 中板互联;2027 推出 DSX POD 与 Kyber Galaxy 无缆 NVLink 星载计算</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> Vera Rubin 平台"全面投产";NVL72 机柜内 72 颗 Rubin GPU 与 36 颗 Vera CPU 通过 NVLink 中板(midplane)互联。规划中 2027 年的 DSX POD(富士康休斯顿工厂预装集装箱 AI 机柜)与 Kyber Galaxy(与 SpaceX 合作的卫星 AI 计算)将重载线缆替换为无缆 NVLink 中板,单星 NVFP4 推理最高 3.6 EF,体积/质量压缩至地面版约 1/3。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">注意:</strong> 该信息来自黄仁勋内部年终信的媒体转述(腾讯新闻、证券之星等,12-21/22),<em>非 NVIDIA 官网原文,属二手来源</em>。Vera Rubin 自 2026 年 11 月起交付(NVIDIA FY2027 Q3 财报 2026-11-17 确认)。open-gpu-kernel-modules 开源层面本周无对应 NVLink 硬件驱动代码变更。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://news.qq.com/rain/a/20261222A0EASV00" target="_blank" class="ref-link">腾讯新闻 (2026-12-22)</a> | <a href="http://finance.stockstar.com/IG2026122200033850.shtml" target="_blank" class="ref-link">证券之星 (2026-12-22)</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Torch-TensorRT-RTX -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-nvidia">NVIDIA 官方</span>
+                            <span class="text-xs text-slate-500">2026-12-17</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">Torch-TensorRT-RTX 在 RTX PRO 6000 Blackwell 上实现 FP8 扩散推理最高 3.3x 提速</h3>
+                        <p class="text-sm text-slate-400 mt-1">官方博客基准基于 R620 U4 驱动;较 PyTorch eager 提速最高 3.3x、节省 23% 显存</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> FP8 扩散模型推理优化在 RTX PRO 6000 Blackwell(工作站级)上验证,测试环境基于 R620 U4 驱动,侧面印证 620 系列 open kernel module 为当前工作站主流配置。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://developer.nvidia.com/blog/cut-diffusion-model-latency-on-rtx-gpus-with-torch-tensorrt-rtx/" target="_blank" class="ref-link">NVIDIA Developer Blog - Cut Diffusion Model Latency on RTX GPUs with Torch-TensorRT-RTX</a></p>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- ==================== NVSWITCH SECTION ==================== -->
-        <section id="nvswitch" class="section-block" style="display:none;">
+        <section id="nvswitch" class="section-block hidden">
             <div class="flex items-center gap-3 mb-6">
-                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
                     <i class="fas fa-network-wired text-white"></i>
                 </div>
-                <h2 class="text-lg font-bold text-blue-400">NVSwitch 模块更新</h2>
+                <h2 class="text-lg font-bold text-green-400">NVSwitch 模块更新</h2>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('nvswitch-1')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-nvidia">Data Center</span>
-                        <h3 class="font-semibold text-blue-300">驱动 620.85.02: NVSwitch 虚拟化支持更新</h3>
+            <div class="highlight-box mb-6">
+                <strong class="text-green-300">本周状态:</strong> open-gpu-kernel-modules 中无 NVSwitch 专属新 issue、固件或驱动代码变更(与 main 分支零提交一致)。NVSwitch 相关动态集中在机架级部署与推理性价比讨论。
+            </div>
+
+            <!-- NVL72 TCO comparison -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">社区/行业</span>
+                            <span class="text-xs text-slate-500">2026-12-21/22</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">SemiAnalysis: GPT-Ada 优化 GB300 NVL72 推理性价比对标 Vera Rubin NVL72</h3>
+                        <p class="text-sm text-slate-400 mt-1">500 tok/s/user 交互档,"每美元 TCO 产 token 数"约为官方 Dynamo-LLM Vera Rubin NVL72 的 2.10x</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-nvswitch-1"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-blue-300">关键更新:</strong> Data Center 驱动 620.85.02 明确支持 shared NVSwitch virtualization 配置,Windows OS 仅限该模式。HGX B200 和 GH200 平台使用 NVSwitch 拓扑。
-                </div>
-                <div class="detail-section" id="detail-nvswitch-1">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">支持平台:</strong>
-                            <p class="text-slate-400 mt-1">HGX B200 (Blackwell), GH200 (Grace Hopper) 等使用 NVSwitch 互连拓扑的服务器平台。驱动同时支持 Blackwell, Grace Hopper, Hopper, Ada Lovelace, Ampere, Turing 架构。</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">已知问题:</strong>
-                            <p class="text-slate-400 mt-1">Blackwell GPU 在处理小 tensor 时可能遇到 MMU fault;TCC 模式下特定 L 系列和 Blackwell 卡缺少 IOMMU 隔离。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://docs.nvidia.com/datacenter/tesla/tesla-release-notes-620-70-06/index.html" target="_blank" class="ref-link">NVIDIA Data Center Release Notes 620.70.06</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> SemiAnalysis/InferenceX 公布 GPT-Ada(OpenAI 智能体自动改写 GPU 内核与调度)优化后的 GB300 NVL72 在 Kimi K3.1 Pro 推理基准上的对比结果。注意:此为推理软件栈对比,非 NVLink/NVSwitch 硬件变化;Vera Rubin NVL72 的 GPU 侧带宽等硬件参数本周无官方新披露。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://finance.sina.cn/stock/jdts/2026-12-22/detail-inkeypka0997823.d.html" target="_blank" class="ref-link">新浪财经转述 (2026-12-22)</a></p>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4 border-dashed !border-slate-600">
-                <div class="flex items-center gap-3">
-                    <span class="text-slate-500"><i class="fas fa-info-circle mr-2"></i></span>
-                    <p class="text-slate-500 text-sm">本周 NVSwitch 模块无新固件版本或重大代码变更。NVSwitch 相关更新主要来自 Data Center 驱动的虚拟化支持。</p>
+            <!-- #862 activity -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">2026-12-22 新活动</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#862: RTX 5090 / GB202 "No devices were found" 旧 issue 本周再有新评论</h3>
+                        <p class="text-sm text-slate-400 mt-1">nvswitch 关键词在本周活跃 issue 搜索中唯一命中;该 issue 2025-10-11 已关闭,12-22 出现新活动</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p>该 issue 报告 RTX 5090 (GB202) 上 nvidia-smi 报 "No devices were found"。本周 NVSwitch 相关更新搜索仅命中此条历史 issue 的新评论,无实质新的 NVSwitch 固件/驱动信息。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/862" target="_blank" class="ref-link">Issue #862</a></p>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- ==================== NVLINK C2C SECTION ==================== -->
-        <section id="nvlink-c2c" class="section-block" style="display:none;">
+        <section id="nvlink-c2c" class="section-block hidden">
             <div class="flex items-center gap-3 mb-6">
-                <div class="w-8 h-8 bg-gradient-to-br from-pink-500 to-pink-700 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
                     <i class="fas fa-microchip text-white"></i>
                 </div>
-                <h2 class="text-lg font-bold text-pink-400">NVLink C2C 模块更新</h2>
+                <h2 class="text-lg font-bold text-green-400">NVLink-C2C 模块更新</h2>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('c2c-1')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-c2c">C2C</span>
-                        <span class="badge-nvidia">平台</span>
-                        <h3 class="font-semibold text-pink-300">Vera Rubin 平台: NVLink 6 + NVLink-C2C 下一代互连</h3>
-                    </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-c2c-1"></i>
-                </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-pink-300">平台演进:</strong> NVIDIA Vera Rubin 平台搭载 NVLink 6 和 NVLink-C2C, Rubin GPU + Vera CPU 通过 C2C 互连。NVL72 机架级系统支持 72 GPU 统一内存空间。Grace Hopper → Grace Blackwell → Vera Rubin 的 C2C 演进路线清晰。
-                </div>
-                <div class="detail-section" id="detail-c2c-1">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">Vera Rubin 规格:</strong>
-                            <p class="text-slate-400 mt-1">Rubin GPU (R100) + Vera CPU, NVLink 6 互连,HBM4 显存。Cisco/Supermicro 联合推出 Vera Rubin NVL72 机架级系统。Grace Blackwell 到 Vera Rubin 的工作负载可无缝迁移。</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">C2C 技术路线:</strong>
-                            <p class="text-slate-400 mt-1">NVLink-C2C 用于 CPU-GPU 芯片间互连,带宽远超传统 PCIe。Grace 系列首次引入,Blackwell 系列延续,Vera Rubin 将采用增强版本。开放 IP 授权生态持续扩展。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://www.nvidia.com/en-us/data-center/nvlink-c2c/" target="_blank" class="ref-link">NVIDIA NVLink-C2C 官方页面</a> | <a href="https://www.insidedeeptech.com/nvidia-vera-rubin-nvl72-full-guide/" target="_blank" class="ref-link">Vera Rubin NVL72 Guide</a> | <a href="https://nebius.com/blog/posts/gb300-to-vera-rubin-migration" target="_blank" class="ref-link">Grace Blackwell to Vera Rubin Migration</a>
-                        </div>
-                    </div>
-                </div>
+            <div class="highlight-box mb-6">
+                <strong class="text-green-300">本周状态:</strong> 与上期一致,open-gpu-kernel-modules 开源层面继续无 C2C 相关代码变更或讨论。C2C 平台(Grace/GB10)唯一的活跃信号是 <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1358" target="_blank" class="ref-link">#1358</a> 的持续更新。
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('c2c-2')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-c2c">C2C</span>
-                        <span class="badge-nvidia">IP授权</span>
-                        <h3 class="font-semibold text-pink-300">NVLink IP 授权生态持续扩展</h3>
+            <!-- #1358 GB10 -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">持续活跃,更新至本周</span>
+                        </div>
+                        <h3 class="font-semibold text-amber-300">#1358: GB10 / DGX Spark NV_ERR_NO_MEMORY 整机 wedge 问题持续发酵(25 评论)</h3>
+                        <p class="text-sm text-slate-400 mt-1">GB10(Grace Blackwell,C2C 互联平台)内存分配失败导致整机卡死,本周仍有更新</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-c2c-2"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-pink-300">产业动态:</strong> NVIDIA 正基于 NVLink/C2C 构建 IP 授权帝国。Corvex 成为首批在 NVIDIA HGX B200 系统上实现验证生产部署的机密计算 AI 公司之一。UALink Consortium 持续推进互连标准化。
-                </div>
-                <div class="detail-section" id="detail-c2c-2">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">生态系统:</strong>
-                            <p class="text-slate-400 mt-1">NVLink 互连技术正从 NVIDIA 专有走向更广泛的产业生态。UALink Consortium 推动开放互连标准,与 NVLink-C2C 形成互补。第三方公司开始基于 NVLink IP 开发兼容产品。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://www.theregister.com/systems/2026/08/31/nvidia-is-building-an-ip-licensing-empire-on-the-back-of-nvlink/5293530" target="_blank" class="ref-link">The Register: NVLink IP Licensing</a> | <a href="https://www.tradingview.com/news/eqs:1c5fa1e07094b:0-corvex-among-the-first-companies-to-achieve-verified-production-deployment-of-confidential-computing-for-ai-on-nvidia-hgx-b200-systems/" target="_blank" class="ref-link">Corvex HGX B200 部署</a> | <a href="https://ualinkconsortium.org/news/" target="_blank" class="ref-link">UALink Consortium</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-amber-300">关键亮点:</strong> 该 issue 追踪 GB10/DGX Spark 上 NV_ERR_NO_MEMORY 导致整机 wedge 的问题,累计 25 条评论,本周(12-16 之后)仍有新更新,保持 Open。这是 C2C 平台在开源 issue 跟踪器中唯一持续活跃的线索。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">解读:</strong> C2C 的核心逻辑仍在固件/BSP 层面,开源驱动仅暴露有限接口,因此仓库中几乎看不到 C2C 代码变更;GB10 内存管理问题通过 UVM/RM 层的 issue 间接反映。上周已有新复现报告,本周延续活跃。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1358" target="_blank" class="ref-link">Issue #1358</a></p>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4 border-dashed !border-slate-600">
-                <div class="flex items-center gap-3">
-                    <span class="text-slate-500"><i class="fas fa-info-circle mr-2"></i></span>
-                    <p class="text-slate-500 text-sm">本周 open-gpu-kernel-modules 仓库中无 NVLink-C2C 相关代码变更。C2C 更新主要来自平台路线图和产业生态层面。</p>
+            <!-- Vera Rubin C2C background -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-nvidia">官方背景</span>
+                            <span class="text-xs text-slate-500">2026-12-14(窗口前一日)</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">TensorRT-LLM MLPerf v6.1 RL 训练成绩:Vera Rubin 平台生态持续演进</h3>
+                        <p class="text-sm text-slate-400 mt-1">NVIDIA 官方博客(12-14,窗口边缘):Vera Rubin 平台交付最快 MLPerf v6.1 RL 训练;C2C 开源侧无对应变更</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p>Vera Rubin(Vera CPU + Rubin GPU,CPU-GPU 间 NVLink-C2C 互联)自 2026-11 起交付,12-14 官方博客公布 MLPerf v6.1 RL 训练结果。硬件与软件栈层面的 C2C 演进仍在进行,但与上期结论一致:<strong class="text-slate-300">open-gpu-kernel-modules 开源仓库中 C2C 相关代码与讨论仍近乎静默</strong>。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://developer.nvidia.com/blog/" target="_blank" class="ref-link">NVIDIA Developer Blog</a></p>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- ==================== MMU/UVM SECTION ==================== -->
-        <section id="mmu" class="section-block" style="display:none;">
+        <section id="mmu" class="section-block hidden">
             <div class="flex items-center gap-3 mb-6">
-                <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
                     <i class="fas fa-memory text-white"></i>
                 </div>
-                <h2 class="text-lg font-bold text-purple-400">MMU/UVM 模块更新</h2>
+                <h2 class="text-lg font-bold text-green-400">MMU/UVM 模块更新</h2>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('mmu-1')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-mmu">MMU</span>
-                        <span class="badge-nvidia">Data Center</span>
-                        <h3 class="font-semibold text-purple-300">驱动 620.85.02: CDMM 替代 NUMA Onlining + Blackwell MMU Fault</h3>
-                    </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-mmu-1"></i>
-                </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-purple-300">关键变更:</strong> 驱动默认启用 Coherent Driver-Based Memory Management (CDMM),替代 NUMA onlining。配置参数: NVreg_CoherentGPUMemoryMode=driver。Blackwell GPU 处理小 tensor 时存在已知 MMU fault 问题。
-                </div>
-                <div class="detail-section" id="detail-mmu-1">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">CDMM 详情:</strong>
-                            <p class="text-slate-400 mt-1">CDMM 将 GPU 内存管理从 NUMA onlining 转移到驱动层控制。UVM 迁移通过 uvm_disable_sam_migration=false 参数控制。驱动对超过 2GB 的内存请求改用 vmalloc()。</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">Blackwell MMU Fault:</strong>
-                            <p class="text-slate-400 mt-1">Blackwell GPU 在处理小 tensor 时可能触发非法内存访问 MMU fault。这与 tensor 映射的 MMU 页表配置有关,影响 AI 推理工作负载。</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">关键代码路径:</strong>
-                            <p class="text-slate-400 mt-1 font-mono text-xs">kernel-open/nvidia-uvm/uvm_mmu.c | NVreg_CoherentGPUMemoryMode | uvm_disable_sam_migration</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://docs.nvidia.com/datacenter/tesla/tesla-release-notes-620-70-06/index.html" target="_blank" class="ref-link">Data Center Release Notes 620.70.06</a>
-                        </div>
-                    </div>
-                </div>
+            <div class="highlight-box mb-6">
+                <strong class="text-green-300">本周焦点:</strong> 社区连发 6 个内存管理修复 PR(重点 #1705/#1706/#1710)与 5 个 UVM/内存新 issue。PR #1705/#1706 直接回应上周已知的 #1653 sub-page unmap 系列;#1710 等 4 个 PR 组成 GPU 掉卡(Xid 79)容错修复组。全部 PR 均 Open,本周 0 个合并。
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('mmu-2')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-mmu">MMU</span>
-                        <span class="badge-bug">Bug</span>
-                        <h3 class="font-semibold text-purple-300">Issue #1691: mapIterRange_IMPL 内核恐慌 (Page Fault)</h3>
+            <!-- PR #1705 -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-pr">社区 PR</span>
+                            <span class="text-xs text-slate-500">2026-12-21</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">PR #1705: 部分虚存 unmap 按映射页大小对齐,修复三层记账失步</h3>
+                        <p class="text-sm text-slate-400 mt-1">直接回应上周 #1653 系列:修复 Vulkan 高 VRAM 压力下 mapping 插入失败与断言;关联 #1697/#1540/#1453/#1364</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-mmu-2"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-purple-300">问题摘要:</strong> RTX 4060 上 GPU 中断处理触发 page fault,导致内核恐慌。驱动 620.73.04(open 和 closed 均复现),Linux 7.3.8-zen1。崩溃日志显示 "BUG: unable to handle page fault"。
-                </div>
-                <div class="detail-section" id="detail-mmu-2">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">分析:</strong>
-                            <p class="text-slate-400 mt-1">中断服务例程中的内存访问违规。报告者怀疑与网络不稳定有关(崩溃 coincides with router restarts/ISP issues),但根本原因未确定。影响 mapIterRange_IMPL 函数,属于 MMU 地址迭代器的内存映射范围处理。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1691" target="_blank" class="ref-link">GitHub Issue #1691</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> 修复部分 unmap 的范围与映射有效页大小不对齐,导致 gpu_vaspace / btree / ResServ 三层记账失步,在 Vulkan 高 VRAM 压力下出现 mapping 插入失败与断言。PR 明确批评并接替 #1532 与上周的 <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1653" target="_blank" class="ref-link">#1653</a>。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">涉及文件:</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code class="text-xs">src/nvidia/inc/rmapi_specific.h</code></li>
+                            <li><code class="text-xs">src/nvidia/rmapi/rs_server.c</code></li>
+                            <li><code class="text-xs">src/nvidia/kernel/gpu/mem/virtual_mem.c</code>(RM 侧 VirtualMemory 实现)</li>
+                            <li><code class="text-xs">src/nvidia/kernel/gpu/mem_mgr/virt_mem_allocator_gm107.c</code>(VMA / big page 管理)</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1705" target="_blank" class="ref-link">PR #1705</a></p>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('mmu-3')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-mmu">Memory</span>
-                        <span class="badge-bug">Bug</span>
-                        <h3 class="font-semibold text-purple-300">Issue #1697: RTX 3080 DMA 映射失败导致内核 Oops</h3>
+            <!-- PR #1706 -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-pr">社区 PR</span>
+                            <span class="text-xs text-slate-500">2026-12-21</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">PR #1706: 规范化被 sub-big-page 平移的全量虚存 unmap 偏移</h3>
+                        <p class="text-sm text-slate-400 mt-1">与 #1705 配套;修复闭源 Vulkan 用户态驱动发出的、被 &lt;64KB sub-big-page 平移过的全量 unmap</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-mmu-3"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-purple-300">问题摘要:</strong> RTX 3080 + 驱动 620.85.02,游戏中 DMA 映射失败级联为 page fault → 内核 panic → 系统锁死。根本原因:内存表损坏 + 对齐失步 + Vulkan 用户态驱动 bug。
-                </div>
-                <div class="detail-section" id="detail-mmu-3">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">技术分析:</strong>
-                            <p class="text-slate-400 mt-1">内核模块尝试注册新内存映射时,无法将节点插入虚拟地址空间。插入失败导致内部二叉树结构损坏,最终在树旋转操作中触发致命内核 Oops。NVIDIA 贡献者确认此为已知问题,有多个 PR 正在修复。</p>
-                        </div>
-                        <div>
-                            <strong class="text-slate-300">相关修复 PR:</strong>
-                            <p class="text-slate-400 mt-1">涉及内存表损坏修复、对齐失步修复、Vulkan 用户态驱动 bug 修复(多个 PR 进行中)。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1697" target="_blank" class="ref-link">GitHub Issue #1697</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> 闭源 Vulkan 用户态驱动发出的全量 unmap 偏移量可能被 sub-big-page(小于 64KB 大页)平移,该 PR 在 unmap 处理前进行规范化。关联 #1364/#1697/#1540/#1453。
                     </div>
-                </div>
-            </div>
-
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('mmu-4')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-mmu">Memory</span>
-                        <span class="badge-bug">Bug</span>
-                        <h3 class="font-semibold text-purple-300">Issue #1695: 静默数据损坏 (随机单比特翻转)</h3>
-                    </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-mmu-4"></i>
-                </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-purple-300">问题摘要:</strong> RTX 3050 Laptop + 驱动 620.85.02,系统升级后出现内存和存储的随机单比特翻转。btrfs 校验和错误、库文件校验不匹配、大文件下载完整性失败。怀疑 "stray DMA writes or memory-mapping problem"。
-                </div>
-                <div class="detail-section" id="detail-mmu-4">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">调查进展:</strong>
-                            <p class="text-slate-400 mt-1">NVIDIA 开发者 aritger 要求测试 620.85.02 + kernel 7.3.6 组合,以确定是内核还是驱动的问题。回退到 620.73.04 后问题消失,表明与 620.85.02 驱动版本相关。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1695" target="_blank" class="ref-link">GitHub Issue #1695</a>
-                        </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">涉及代码:</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><code class="text-xs">virtual_mem.c</code> — 新增 <code class="text-xs">virtmemNormalizeShiftedFullUnmap()</code></li>
+                            <li><code class="text-xs">mapping.c</code> — <code class="text-xs">serverInterUnmap_Prologue()</code> 前置检查</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1706" target="_blank" class="ref-link">PR #1706</a></p>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('mmu-5')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-mmu">Memory</span>
-                        <span class="badge-bug">Bug</span>
-                        <h3 class="font-semibold text-purple-300">Issue #1700: RTX 3050 Mobile 探测失败 (NV_ERR_MEMORY_ERROR)</h3>
+            <!-- PR #1710 series -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-pr">社区 PR</span>
+                            <span class="text-xs text-slate-500">2026-12-22</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">PR #1710: nvidia-uvm 在 GPU 掉卡(Xid 79)后存活的三段式修复</h3>
+                        <p class="text-sm text-slate-400 mt-1">与 #1688/#1708/#1709 组成 GPU 热插拔/掉卡容错系列;修复 #1562;在 620.85.02 + PR #1708 上 RTX 5050 Laptop 实测</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-mmu-5"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-purple-300">问题摘要:</strong> RTX 3050 Laptop + 驱动 620.73.04 + Linux 7.3.0-15,open kernel module 在硬件探测时崩溃。错误: "kbusVerifyBar2_GM107: MMUTest BAR0 window offset 0x70e000 returned garbage 0x0" + NV_ERR_MEMORY_ERROR。
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-green-300">关键亮点:</strong> Xid 79(GPU fell off the bus)后 nvidia-uvm 内核 oops 的三段修复:BAR 失效检测(<code class="text-xs">uvm_parent_gpu_is_lost()</code> sticky 标志)跳过 suspend/resume/fault buffer flush 中断路径的 MMIO;teardown 时跳过 RM 释放调用;<code class="text-xs">uvm_pmm_gpu_deinit()</code> 释放遗留 PMM chunk。范围窄于旧 PR #985。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">涉及代码:</strong> <code class="text-xs">kernel-open/nvidia-uvm/</code>(uvm parent GPU 状态、PMM 生命周期)</p>
+                        <p><strong class="text-slate-300">配套系列:</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1688" target="_blank" class="ref-link">PR #1688</a> (12-17): GPU 丢失后停止中断/MMIO 轮询并清理 teardown</li>
+                            <li><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1708" target="_blank" class="ref-link">PR #1708</a> (12-22): nvkms 在内部 GPU 掉卡后存活</li>
+                            <li><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1709" target="_blank" class="ref-link">PR #1709</a> (12-22): GPU 移除期间保持 RM clients 存活</li>
+                            <li><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1707" target="_blank" class="ref-link">PR #1707</a> (12-22): 锁同步/调度/自旋等待优化,面向确定性运行时</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1710" target="_blank" class="ref-link">PR #1710</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pulls?q=is%3Apr+created%3A%3E2026-12-16" target="_blank" class="ref-link">本周 PR 列表</a></p>
+                    </div>
                 </div>
-                <div class="detail-section" id="detail-mmu-5">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">根因分析:</strong>
-                            <p class="text-slate-400 mt-1">内核更新消除了 PCIe 链路重训练期间的附带延迟,GPU 需要该延迟来正确稳定。操作系统在 PCIe retrain 后过快查询设备,硬件暂时返回错误的内存分配大小,驱动验证例程遇到垃圾数据并中止初始化。</p>
+            </div>
+
+            <!-- #1702 MIG isolation -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">2026-12-21 创建</span>
                         </div>
-                        <div>
-                            <strong class="text-slate-300">关键代码路径:</strong>
-                            <p class="text-slate-400 mt-1 font-mono text-xs">kbusVerifyBar2_GM107 → MMUTest BAR0 window → NV_ERR_MEMORY_ERROR</p>
+                        <h3 class="font-semibold text-amber-300">#1702: Blackwell BAR1 P2P peer 急切初始化破坏 MIG 租户隔离</h3>
+                        <p class="text-sm text-slate-400 mt-1">一个 MIG 实例 VRAM 占满导致其他 GPU 上无关 MIG 实例 cuInit 失败(CUDA_ERROR_NOT_INITIALIZED);uvm_gpu.c 静态链路发现逻辑遗漏 BAR1 类型</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-amber-300">关键亮点:</strong> 报告者(maxpietsch)定位到 <code class="text-xs">kernel-open/nvidia-uvm/uvm_gpu.c</code> 中 <code class="text-xs">peers_discover_static_link()</code> / <code class="text-xs">parent_peers_discover_static_link()</code> 只跳过 UVMLINK_TYPE_NONE 和 PCIE,Blackwell 新增的 <code class="text-xs">UVMLINK_TYPE_PCIE_BAR1</code> 落空并急切初始化 peer access(peers_init);分配 NV50_MEMORY_VIRTUAL 失败,触发 RM 侧断言 NV_ERR_NO_MEMORY。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">环境与范围:</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>硬件: 多卡 RTX PRO 6000 Blackwell,启用 MIG</li>
+                            <li>RM 侧断言位置: <code class="text-xs">pool_alloc.c:605</code>、<code class="text-xs">vaspace_api.c:771</code>、<code class="text-xs">nv_gpu_ops.c:5058</code></li>
+                            <li>受影响版本: 595.84 至 610.43.02 均可复现;RMPcieP2PType=0 无效</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1702" target="_blank" class="ref-link">Issue #1702</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- #1691 panic -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">2026-12-17 创建,12-22 作者更新</span>
                         </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1700" target="_blank" class="ref-link">GitHub Issue #1700</a>
+                        <h3 class="font-semibold text-amber-300">#1691: GPU 中断上下文内核 panic — mapIterRange_IMPL 空指针</h3>
+                        <p class="text-sm text-slate-400 mt-1">RTX 4060 / kernel 7.3.8-zen1 / 620.73.04;专有驱动同样复现,非 open 模块专属;关联 #1590/#1418</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">调用链:</strong> <code class="text-xs">nvidia_isr → rm_isr → … → osNotifyEvent → postEvent → _semsurfEventCallback → mapIterRange_IMPL</code>,在中断上下文发生 page fault 于 <code class="text-xs">mapIterRange_IMPL+0x75</code> 导致内核 panic。</p>
+                        <p><strong class="text-slate-300">要点:</strong> 事件回调(_semsurfEventCallback)在 GPU 中断上下文遍历 mapping 区间时触发,涉及 RM 层 mapping/btree 数据结构。作者 12-22 补充两条更新;由于专有驱动同样复现,定位为 RM 层通用缺陷而非开源模块独有。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1691" target="_blank" class="ref-link">Issue #1691</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- #1697 / #1695 / #1700 -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-bug">Bug</span>
+                            <span class="text-xs text-slate-500">2026-12-19 ~ 12-21</span>
                         </div>
+                        <h3 class="font-semibold text-amber-300">620.85.02 稳定性三连:DMA mapping 失败 / 静默位翻转 / BAR2 探测失败</h3>
+                        <p class="text-sm text-slate-400 mt-1">#1697 (RTX 3080 VRAM 高压 Oops+硬锁死)、#1695 (升级 620.85.02 后随机单比特翻转,回滚 620.73.04 消失)、#1700 (RTX 3050 Mobile BAR2 探测返回垃圾值)</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-amber-300">关键亮点:</strong> 最新稳定版 620.85.02 本周集中出现三类内存/总线路径稳定性报告,其中 #1697 与 PR <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1705" target="_blank" class="ref-link">#1705</a> 描述的 VRAM 高压下 mapping 失败级联直接相关。
+                    </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1697" target="_blank" class="ref-link">#1697</a> (12-19): RTX 3080 + 620.85.02,DMA mapping 失败导致 kernel Oops 与 hard lockup,关联 PR #1705/#1706 修复目标</li>
+                            <li><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1695" target="_blank" class="ref-link">#1695</a> (12-19): 升级到 620.85.02 后出现随机单比特静默数据损坏,回滚 620.73.04 后消失 — SDC 级问题值得持续关注</li>
+                            <li><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1700" target="_blank" class="ref-link">#1700</a> (12-21): RTX 3050 Mobile 探测失败,<code class="text-xs">kbusVerifyBar2_GM107</code> 返回垃圾值 0x0(kernel 7.3.0-15 回归)</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: 见各 issue 链接</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== 社区反馈 SECTION ==================== -->
-        <section id="community" class="section-block" style="display:none;">
+        <!-- ==================== COMMUNITY SECTION ==================== -->
+        <section id="community" class="section-block hidden">
             <div class="flex items-center gap-3 mb-6">
-                <div class="w-8 h-8 bg-gradient-to-br from-amber-500 to-amber-700 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
                     <i class="fas fa-comments text-white"></i>
                 </div>
-                <h2 class="text-lg font-bold text-amber-400">社区反馈与生态动态</h2>
+                <h2 class="text-lg font-bold text-green-400">社区反馈</h2>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('comm-1')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-nvidia">驱动</span>
-                        <h3 class="font-semibold text-amber-300">621.73.07 Vulkan Beta 驱动发布 (2026-12-18)</h3>
+            <!-- Phoronix NVDRIVER -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">Phoronix</span>
+                            <span class="text-xs text-slate-500">2026-12-21</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">Phoronix 首次独立评测 AI+Rust 逆向驱动 NVDRIVER:计算性能接近平价,显示输出缺失</h3>
+                        <p class="text-sm text-slate-400 mt-1">RTX 4080 上 NVDRIVER(搭配 NVIDIA 专有用户态)CUDA/OpenCL 与 620.73.04 open kernel module 基本持平;HDMI/DP 无输出;RTX 5080 Blackwell 固件报错放弃测试</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-comm-1"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-amber-300">发布说明:</strong> 预发布版本,聚焦实验性 Vulkan 特性和 bug 修复。不包含 GA 驱动中的一般修复。这是本周唯一的新版本。
-                </div>
-                <div class="detail-section" id="detail-comm-1">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">近期发布序列:</strong>
-                            <p class="text-slate-400 mt-1">621.73.07 (Dec 18) → 621.73.04 (Dec 11) → 621.73.03 (Dec 4) → 620.85.02 (Dec 2, 稳定版)。621 系列为 Vulkan 开发者测试分支,620 为当前 GA 稳定分支。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.07" target="_blank" class="ref-link">GitHub Release 621.73.07</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases" target="_blank" class="ref-link">All Releases</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="highlight-box mb-3">
+                        <strong class="text-blue-300">关键亮点:</strong> Michael Larabel 对 11 月底出现的 AI 逆向 Rust 驱动 NVDRIVER(QuixiAI/Eric Hartford)进行首次独立评测:RTX 4080 计算负载与官方 open kernel module 基本持平,但无显示输出(仅可远程计算);RTX 5080(Blackwell)出现固件相关内核错误且换固件无效;Nouveau(Linux 7.4 + Mesa 26.3.2/Rusticl)OpenCL 吞吐约为 NVIDIA 的十分之一。
                     </div>
-                </div>
-            </div>
-
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('comm-2')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-nvidia">社区</span>
-                        <h3 class="font-semibold text-amber-300">NVDRIVER: Rust 编写的开源 NVIDIA 驱动基准测试</h3>
-                    </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-comm-2"></i>
-                </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-amber-300">生态动态:</strong> Phoronix 发布了 AI+Rust 开发的 NVDRIVER v0.2 基准测试,对比 Nouveau 和 NVIDIA R620 开源驱动。NVDRIVER 带来改进的安装器和硬件修复。Linux 7.5 内核将添加 Nouveau/Nova 选择选项。
-                </div>
-                <div class="detail-section" id="detail-comm-2">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">相关动态:</strong>
-                            <p class="text-slate-400 mt-1">Open-IOV 1.0 预发布,支持未修改的 NVIDIA Linux 驱动栈实现 vGPU。Nouveau 驱动在 Linux 7.5 中获得 GV11B 支持。社区对开源 GPU 驱动的选择更加丰富: nvidia-open / nouveau / nova / nvdriver。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://www.phoronix.com/review/nvdriver-benchmarks" target="_blank" class="ref-link">Phoronix: NVDRIVER Benchmarks</a> | <a href="https://www.phoronix.com/news/NVDRIVER-0.2" target="_blank" class="ref-link">NVDRIVER 0.2</a> | <a href="https://www.phoronix.com/news/Open-IOV-1.0-Pre-Release" target="_blank" class="ref-link">Open-IOV 1.0</a> | <a href="https://www.phoronix.com/news/Linux-7.5-Nova-Rust-DRM" target="_blank" class="ref-link">Linux 7.5 Nova</a>
-                        </div>
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p><strong class="text-slate-300">二次传播:</strong> PC Games Hardware(12-22,德文)、Data Phoenix(12-22)、Command Linux(12-22,含详细数据表)。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://www.phoronix.com/review/nvdriver-benchmarks" target="_blank" class="ref-link">Phoronix - Benchmarking The AI+Rust Created NVDRIVER</a> | <a href="https://github.com/QuixiAI/nvdriver" target="_blank" class="ref-link">GitHub QuixiAI/nvdriver</a> | <a href="https://commandlinux.com/news/ai-generated-nvdriver-for-nvidia-gpus-tested-against-nouveau-and-official-driver/" target="_blank" class="ref-link">Command Linux</a></p>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('comm-3')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-security">安全</span>
-                        <h3 class="font-semibold text-amber-300">安全漏洞: CVE-2026-47597 + CVE-2026-65152</h3>
+            <!-- Nouveau 7.5 -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">Phoronix</span>
+                            <span class="text-xs text-slate-500">2026-12-20</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">Nouveau 赶上 Linux 7.5 末班车:用户态 GPFIFO 环形缓冲 510 → 16,382 项</h3>
+                        <p class="text-sm text-slate-400 mt-1">drm-misc-next 合入最后一批修复;对齐专有驱动的在途 push-buffer 容量;另修复 iMac G4 NV34M 挂起唤醒黑屏</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-comm-3"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-amber-300">安全公告:</strong> CVE-2026-47597: NVIDIA 驱动漏洞允许 GPU 容器提权至宿主机 root。CVE-2026-65152: Linux GPU 驱动安全修复。建议用户尽快更新到最新稳定驱动版本。
-                </div>
-                <div class="detail-section" id="detail-comm-3">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">影响范围:</strong>
-                            <p class="text-slate-400 mt-1">CVE-2026-47597 影响 GPU 容器环境,攻击者可从容器内提权至宿主机 root。CVE-2026-65152 的具体细节较少,但已被标记为需要修复的安全问题。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://hwbusters.com/news/nvidia-driver-flaw-cve-2026-47597-gpu-container-host-root/" target="_blank" class="ref-link">CVE-2026-47597 详情</a> | <a href="https://nodeox.com/blog/nvidia-linux-gpu-driver-security-fix" target="_blank" class="ref-link">CVE-2026-65152 修复</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p>Nouveau 将 Maxwell 及更新 GPU 的用户态 GPFIFO 环形缓冲从 510 项扩容到 16,382 项,对齐 NVIDIA 专有驱动行为,允许更多 push-buffer 在途;这一改动缩小了 Nouveau 与专有驱动在命令提交吞吐上的结构性差距。</p>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://www.phoronix.com/news/Linux-7.5-Final-drm-misc-next" target="_blank" class="ref-link">Phoronix - Nouveau Sees Last Minute Improvements/Fixes For Linux 7.5</a></p>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('comm-4')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-nvidia">论坛</span>
-                        <h3 class="font-semibold text-amber-300">L4T 39.2.x clk consumer 泄漏: open-gpu-kernel-modules 回填修复</h3>
+            <!-- NVIDIA forum -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-nvidia">NVIDIA 论坛</span>
+                            <span class="text-xs text-slate-500">活跃至 2026-12-22</span>
+                        </div>
+                        <h3 class="font-semibold text-green-300">"620 release feedback" 置顶帖持续活跃(182 帖 / 约 2.07 万浏览)</h3>
+                        <p class="text-sm text-slate-400 mt-1">近期讨论:Wayland 高帧率显式同步性能改进、修复 595.xx 引入的《刺客信条:暗影》回归;另有 eglCreateImage 外部内存挂起新报告</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-comm-4"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-amber-300">修复详情:</strong> nv_pci_tegra_boost_clocks() 在 GPU 睡眠/唤醒周期中未释放 sysclk 和 uprocclk 的时钟消费者,导致频率调整时 CPU 延迟和锁定内存增长。修复: devm_clk_put() + 错误验证。代码从 open-gpu-kernel-modules 620.70.06 回填。
-                </div>
-                <div class="detail-section" id="detail-comm-4">
-                    <div class="space-y-3 text-sm">
-                        <div>
-                            <strong class="text-slate-300">影响:</strong>
-                            <p class="text-slate-400 mt-1">NVIDIA 已验证问题并发布 R595-release-clock-handles.patch。此修复展示了 open-gpu-kernel-modules 代码对专有驱动的反向贡献价值。</p>
-                        </div>
-                        <div class="text-xs text-slate-500">
-                            来源: <a href="https://forums.developer.nvidia.com/t/l4t-39-2-x-nvidia-ko-clk-consumer-leak-fixed-by-open-gpu-kernel-modules-backport/389947" target="_blank" class="ref-link">NVIDIA Forums: L4T clk consumer leak</a>
-                        </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>620 反馈帖确认 620 系列亮点:Wayland 高帧率基准下显式同步性能改进、《刺客信条:暗影》回归修复。来源: <a href="https://forums.developer.nvidia.com/t/620-release-feedback-discussion/388030" target="_blank" class="ref-link">论坛 620 帖</a></li>
+                            <li>新报告(12-22): <code class="text-xs">eglCreateImage(EGL_GL_TEXTURE_2D)</code> 对 GL_EXT_memory_object_fd 内存纹理永久挂起(620.73.04) — 外部内存对象路径新 bug。来源: <a href="https://forums.developer.nvidia.com/t/eglcreateimage-egl-gl-texture-2d-never-returns-for-a-texture-backed-by-gl-ext-memory-object-fd-memory-620-73-04/393237" target="_blank" class="ref-link">论坛帖 393237</a></li>
+                            <li>另(12-22): RTX 5090 + 615.71.09 Vulkan compute shader 动态 ivec4 分量索引返回错误结果。来源: <a href="https://forums.developer.nvidia.com/t/linux-rtx-5090-615-71-09-vulkan-compute-shader-compiler-returns-incorrect-results-for-dynamic-ivec4-component-indexing/393310" target="_blank" class="ref-link">论坛帖 393310</a></li>
+                        </ul>
                     </div>
                 </div>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleDetail('comm-5')">
-                    <div class="flex items-center gap-3">
-                        <span class="badge-bug">Issue</span>
-                        <h3 class="font-semibold text-amber-300">本周新增 Issues 汇总 (9 个)</h3>
+            <!-- Issue tracker pulse -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-community">GitHub 生态</span>
+                            <span class="text-xs text-slate-500">2026-12-16 ~ 12-23</span>
+                        </div>
+                        <h3 class="font-semibold text-blue-300">Issue 跟踪器周脉搏:新建 12 issue / 12 PR,关闭 1 issue,合并 0 PR</h3>
+                        <p class="text-sm text-slate-400 mt-1">仅 #979 以 "not planned" 关闭;高活跃老 issue #1151(94 评论)、#1045(59 评论)、#1540(26 评论)本周有更新</p>
                     </div>
-                    <i class="fas fa-chevron-down expand-icon text-slate-400" id="icon-comm-5"></i>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
                 </div>
-                <div class="highlight-box mb-3">
-                    <strong class="text-amber-300">高频问题类型:</strong> 电源管理/休眠恢复 (#1713, #1687, #1637), 内存映射/DMA (#1697, #1695, #1700), GPU 探测/初始化 (#1700, #1687), 多GPU/NVLink (#1703), 显示输出 (#1671, #1565)。
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>本周新建 issue 12 个(全部 Open):内存管理类见 MMU 标签页,其余为显示/电源类 — #1713 (s2idle AB-BA 死锁)、#1712 (dp_hdmi_dongle_max_tmds_mhz 参数 PR)、#1701 (TB4 eGPU 软锁)、#1699 (4K240 VRR)、#1696 (KWin flip timeout)、#1693 (DPMS 花屏)、#1689 (DP-MST EINVAL)</li>
+                            <li>唯一关闭: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/979" target="_blank" class="ref-link">#979</a> (RTX 5080 TB5 eGPU CUDA 硬锁,12-21 以 "not planned" 关闭,作者已 workaround)</li>
+                            <li>#1540(btreeUnlink page fault,26 评论)被 PR #1705/#1706 关联 — 上周已知问题进入修复视野</li>
+                            <li>仓库总览(12-23 抓取): Open issues 594 / Open PRs 194</li>
+                        </ul>
+                        <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues?q=is%3Aissue+created%3A%3E2026-12-16" target="_blank" class="ref-link">新建 issue 搜索</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pulls?q=is%3Apr+created%3A%3E2026-12-16" target="_blank" class="ref-link">新建 PR 搜索</a> | <a href="https://github.com/NVIDIA/open-gpu-kernel-modules" target="_blank" class="ref-link">仓库主页</a></p>
+                    </div>
                 </div>
-                <div class="detail-section" id="detail-comm-5">
-                    <div class="space-y-3 text-sm">
-                        <table class="w-full text-xs comparison-table rounded-lg overflow-hidden">
-                            <thead>
-                                <tr>
-                                    <th class="px-3 py-2 text-left text-slate-300">Issue</th>
-                                    <th class="px-3 py-2 text-left text-slate-300">标题</th>
-                                    <th class="px-3 py-2 text-left text-slate-300">GPU</th>
-                                    <th class="px-3 py-2 text-left text-slate-300">驱动</th>
-                                    <th class="px-3 py-2 text-left text-slate-300">类型</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1691" target="_blank" class="ref-link">#1691</a></td>
-                                    <td class="px-3 py-2">kernel panic in mapIterRange_IMPL</td>
-                                    <td class="px-3 py-2">RTX 4060</td>
-                                    <td class="px-3 py-2">620.73.04</td>
-                                    <td class="px-3 py-2">Page Fault</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1713" target="_blank" class="ref-link">#1713</a></td>
-                                    <td class="px-3 py-2">AB-BA deadlock entering s2idle</td>
-                                    <td class="px-3 py-2">RTX 3050 Ti Laptop</td>
-                                    <td class="px-3 py-2">620.85.02</td>
-                                    <td class="px-3 py-2">Deadlock</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1687" target="_blank" class="ref-link">#1687</a></td>
-                                    <td class="px-3 py-2">SBIOS assertion errors</td>
-                                    <td class="px-3 py-2">RTX 4050 Mobile</td>
-                                    <td class="px-3 py-2">-</td>
-                                    <td class="px-3 py-2">Bug</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1700" target="_blank" class="ref-link">#1700</a></td>
-                                    <td class="px-3 py-2">probe fails NV_ERR_MEMORY_ERROR</td>
-                                    <td class="px-3 py-2">RTX 3050 Mobile</td>
-                                    <td class="px-3 py-2">620.73.04</td>
-                                    <td class="px-3 py-2">Memory</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1695" target="_blank" class="ref-link">#1695</a></td>
-                                    <td class="px-3 py-2">Silent data corruption (single-bit flips)</td>
-                                    <td class="px-3 py-2">RTX 3050 Laptop</td>
-                                    <td class="px-3 py-2">620.85.02</td>
-                                    <td class="px-3 py-2">DMA/Memory</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1697" target="_blank" class="ref-link">#1697</a></td>
-                                    <td class="px-3 py-2">DMA mapping failures → kernel Oops</td>
-                                    <td class="px-3 py-2">RTX 3080</td>
-                                    <td class="px-3 py-2">620.85.02</td>
-                                    <td class="px-3 py-2">DMA/Memory</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1701" target="_blank" class="ref-link">#1701</a></td>
-                                    <td class="px-3 py-2">Soft lockup under mild load (TB4 eGPU)</td>
-                                    <td class="px-3 py-2">TB4 eGPU</td>
-                                    <td class="px-3 py-2">-</td>
-                                    <td class="px-3 py-2">Bug</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1703" target="_blank" class="ref-link">#1703</a></td>
-                                    <td class="px-3 py-2">_kgspRpcRecvPoll deadlock (GNOME)</td>
-                                    <td class="px-3 py-2">2x RTX 2080 Ti</td>
-                                    <td class="px-3 py-2">595.104.02</td>
-                                    <td class="px-3 py-2">NVLink/RPC</td>
-                                </tr>
-                                <tr class="table-row-hover border-t border-slate-700">
-                                    <td class="px-3 py-2"><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1671" target="_blank" class="ref-link">#1671</a></td>
-                                    <td class="px-3 py-2">Hotplug pulses freeze Wayland outputs</td>
-                                    <td class="px-3 py-2">-</td>
-                                    <td class="px-3 py-2">-</td>
-                                    <td class="px-3 py-2">Display</td>
-                                </tr>
-                            </tbody>
-                        </table>
+            </div>
+
+            <!-- Security -->
+            <div class="detail-card rounded-xl mb-4 overflow-hidden">
+                <div class="p-5 cursor-pointer flex items-center justify-between" onclick="toggleDetail(this)">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="badge-security">安全</span>
+                            <span class="text-xs text-slate-500">本周</span>
+                        </div>
+                        <h3 class="font-semibold text-red-300">本周无 NVIDIA 驱动新 CVE / 安全公告</h3>
+                        <p class="text-sm text-slate-400 mt-1">检索到的最新 NVIDIA 驱动安全公告仍为 2026 年 5 月批次;621.73.07 beta 未附安全修复说明</p>
+                    </div>
+                    <i class="fas fa-chevron-down expand-icon text-slate-400 ml-4"></i>
+                </div>
+                <div class="detail-section px-5 pb-5">
+                    <div class="text-sm text-slate-400 space-y-2">
+                        <p>12-16 至 12-23 未发现新的 NVIDIA 驱动安全公告或 CVE。上周关注的 CVE-2026-47597(UAF)本周无新进展报道。第三方安全周报(12-12~12-18,CSDN)未含 NVIDIA 驱动条目。注:该结论基于公开渠道检索,标注"未发现"而非"确认不存在"。</p>
+                        <p class="text-xs text-slate-500 mt-3">参考: <a href="https://www.nvidia.com/en-us/security/" target="_blank" class="ref-link">NVIDIA Product Security</a></p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== 技术对比 SECTION ==================== -->
-        <section id="comparison" class="section-block" style="display:none;">
+        <!-- ==================== COMPARISON SECTION ==================== -->
+        <section id="comparison" class="section-block hidden">
             <div class="flex items-center gap-3 mb-6">
-                <div class="w-8 h-8 bg-gradient-to-br from-slate-500 to-slate-700 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
                     <i class="fas fa-balance-scale text-white"></i>
                 </div>
-                <h2 class="text-lg font-bold text-slate-400">技术对比与版本分析</h2>
+                <h2 class="text-lg font-bold text-green-400">技术对比</h2>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <h3 class="font-semibold text-slate-300 mb-4">驱动版本对比 (2026-12 活跃分支)</h3>
-                <table class="w-full text-sm comparison-table rounded-lg overflow-hidden">
-                    <thead>
-                        <tr>
-                            <th class="px-4 py-3 text-left text-slate-300">版本</th>
-                            <th class="px-4 py-3 text-left text-slate-300">类型</th>
-                            <th class="px-4 py-3 text-left text-slate-300">发布日期</th>
-                            <th class="px-4 py-3 text-left text-slate-300">关键特性</th>
-                            <th class="px-4 py-3 text-left text-slate-300">MMU/Memory 变更</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 font-mono text-green-400">621.73.07</td>
-                            <td class="px-4 py-3"><span class="badge-vulkan">Vulkan Beta</span></td>
-                            <td class="px-4 py-3">2026-12-18</td>
-                            <td class="px-4 py-3">实验性 Vulkan 特性 + bugfix</td>
-                            <td class="px-4 py-3">无 GA 修复</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 font-mono text-green-400">620.85.02</td>
-                            <td class="px-4 py-3"><span class="badge-nvidia">Stable</span></td>
-                            <td class="px-4 py-3">2026-12-02</td>
-                            <td class="px-4 py-3">CDMM 默认, 弃用 proprietary kernel</td>
-                            <td class="px-4 py-3">CDMM 替代 NUMA, vmalloc() >2GB</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 font-mono text-green-400">620.73.04</td>
-                            <td class="px-4 py-3"><span class="badge-nvidia">GA</span></td>
-                            <td class="px-4 py-3">2026-11-18</td>
-                            <td class="px-4 py-3">通用修复</td>
-                            <td class="px-4 py-3">-</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 font-mono text-green-400">595.112.13</td>
-                            <td class="px-4 py-3"><span class="badge-nvidia">Tesla</span></td>
-                            <td class="px-4 py-3">2026-11-23</td>
-                            <td class="px-4 py-3">Tesla 分支修复</td>
-                            <td class="px-4 py-3">-</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Driver branches -->
+            <div class="glass-card rounded-xl p-6 mb-6">
+                <h3 class="font-semibold text-green-300 mb-4"><i class="fas fa-code-branch mr-2"></i>驱动分支状态对比(截至 2026-12-23)</h3>
+                <div class="overflow-x-auto">
+                    <table class="comparison-table text-sm">
+                        <thead>
+                            <tr>
+                                <th>分支/版本</th>
+                                <th>类型</th>
+                                <th>发布日期</th>
+                                <th>本周动态</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row-hover">
+                                <td class="text-green-400 font-medium">620.85.02</td>
+                                <td>GA 稳定版(Latest)</td>
+                                <td>2026-12-02</td>
+                                <td>无更新;集中收到稳定性报告(#1695/#1697/#1700)</td>
+                                <td>main 分支 HEAD 快照 <code class="text-xs">f691356</code></td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="text-green-400 font-medium">621.73.07</td>
+                                <td>Vulkan beta 预发布</td>
+                                <td>2026-12-18</td>
+                                <td class="text-green-300">本周新发布</td>
+                                <td>实验性 Vulkan 特性,签名 commit e1c62f6</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="text-slate-300">620.70.10 / 595.112.13 / 580.196.11</td>
+                                <td>数据中心分支</td>
+                                <td>2026-11-23</td>
+                                <td>无更新</td>
+                                <td>窗口前版本</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="text-amber-400 font-medium">595.104.02</td>
+                                <td>数据中心 595 分支(未确认)</td>
+                                <td>?</td>
+                                <td>#1703 报告使用该版本</td>
+                                <td class="text-amber-300">tag 未出现在 releases 页,未确认正式发布</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-500 mt-3">来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/releases" target="_blank" class="ref-link">GitHub Releases</a></p>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <h3 class="font-semibold text-slate-300 mb-4">NVLink 代际对比</h3>
-                <table class="w-full text-sm comparison-table rounded-lg overflow-hidden">
-                    <thead>
-                        <tr>
-                            <th class="px-4 py-3 text-left text-slate-300">代际</th>
-                            <th class="px-4 py-3 text-left text-slate-300">架构</th>
-                            <th class="px-4 py-3 text-left text-slate-300">带宽/GPU</th>
-                            <th class="px-4 py-3 text-left text-slate-300">平台</th>
-                            <th class="px-4 py-3 text-left text-slate-300">GPU 互连数</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-cyan-400">NVLink 4</td>
-                            <td class="px-4 py-3">Hopper (H100/H200)</td>
-                            <td class="px-4 py-3">900 GB/s</td>
-                            <td class="px-4 py-3">HGX H100/H200</td>
-                            <td class="px-4 py-3">18 GPU</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-cyan-400">NVLink 5</td>
-                            <td class="px-4 py-3">Blackwell (GB200)</td>
-                            <td class="px-4 py-3">1,800 GB/s</td>
-                            <td class="px-4 py-3">GB200 NVL72</td>
-                            <td class="px-4 py-3">72 GPU</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-pink-400">NVLink 6</td>
-                            <td class="px-4 py-3">Vera Rubin (R100)</td>
-                            <td class="px-4 py-3">TBD (预期 >2,400 GB/s)</td>
-                            <td class="px-4 py-3">Vera Rubin NVL72</td>
-                            <td class="px-4 py-3">72+ GPU</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- UVM bug landscape -->
+            <div class="glass-card rounded-xl p-6 mb-6">
+                <h3 class="font-semibold text-green-300 mb-4"><i class="fas fa-bug mr-2"></i>本周 UVM/MMU 问题与修复对照</h3>
+                <div class="overflow-x-auto">
+                    <table class="comparison-table text-sm">
+                        <thead>
+                            <tr>
+                                <th>编号</th>
+                                <th>问题</th>
+                                <th>影响版本</th>
+                                <th>严重程度</th>
+                                <th>对应修复/关联</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1702" target="_blank" class="ref-link">#1702</a></td>
+                                <td>MIG 租户隔离破坏(BAR1 P2P 急切初始化)</td>
+                                <td>595.84 ~ 610.43.02</td>
+                                <td class="text-red-400">高(多租户可用性)</td>
+                                <td>暂无 PR;根因定位 uvm_gpu.c</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1697" target="_blank" class="ref-link">#1697</a> / <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1540" target="_blank" class="ref-link">#1540</a></td>
+                                <td>VRAM 高压下 DMA/mapping 失败级联(Oops/硬锁死)</td>
+                                <td>620.85.02 等</td>
+                                <td class="text-red-400">高(系统稳定性)</td>
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1705" target="_blank" class="ref-link">PR #1705</a> / <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1706" target="_blank" class="ref-link">#1706</a></td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1695" target="_blank" class="ref-link">#1695</a></td>
+                                <td>静默单比特数据损坏(SDC)</td>
+                                <td>620.85.02</td>
+                                <td class="text-red-400">严重(数据完整性)</td>
+                                <td>暂无;回滚 620.73.04 可规避</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1691" target="_blank" class="ref-link">#1691</a></td>
+                                <td>中断上下文 panic(mapIterRange_IMPL)</td>
+                                <td>620.73.04(open+专有均复现)</td>
+                                <td class="text-amber-400">中高</td>
+                                <td>关联 #1590/#1418;RM 层通用缺陷</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1700" target="_blank" class="ref-link">#1700</a></td>
+                                <td>BAR2 探测返回垃圾值,probe 失败</td>
+                                <td>620.85.02 / kernel 7.3.0-15</td>
+                                <td class="text-amber-400">中(单机型)</td>
+                                <td>暂无</td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1562" target="_blank" class="ref-link">#1562</a> (Xid 79 GPU 掉卡)</td>
+                                <td>GPU 掉卡后 nvidia-uvm oops</td>
+                                <td>多版本</td>
+                                <td class="text-amber-400">中</td>
+                                <td><a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1710" target="_blank" class="ref-link">PR #1710</a> 系列(#1688/#1708/#1709)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-500 mt-3">所有 PR 截至本周均为 Open 状态,本周合并数为 0 — <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/pulls?q=is%3Apr+updated%3A%3E2026-12-16+is%3Amerged" target="_blank" class="ref-link">合并搜索确认</a></p>
             </div>
 
-            <div class="module-card rounded-xl p-5 mb-4">
-                <h3 class="font-semibold text-slate-300 mb-4">开源 GPU 驱动生态对比</h3>
-                <table class="w-full text-sm comparison-table rounded-lg overflow-hidden">
-                    <thead>
-                        <tr>
-                            <th class="px-4 py-3 text-left text-slate-300">驱动</th>
-                            <th class="px-4 py-3 text-left text-slate-300">类型</th>
-                            <th class="px-4 py-3 text-left text-slate-300">语言</th>
-                            <th class="px-4 py-3 text-left text-slate-300">状态</th>
-                            <th class="px-4 py-3 text-left text-slate-300">特点</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-green-400 font-semibold">nvidia-open</td>
-                            <td class="px-4 py-3">官方开源内核模块</td>
-                            <td class="px-4 py-3">C</td>
-                            <td class="px-4 py-3">生产就绪</td>
-                            <td class="px-4 py-3">NVIDIA 官方维护, 620/621 分支</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-blue-400 font-semibold">nouveau</td>
-                            <td class="px-4 py-3">社区逆向工程</td>
-                            <td class="px-4 py-3">C</td>
-                            <td class="px-4 py-3">活跃开发</td>
-                            <td class="px-4 py-3">Linux 内核主线, GV11B 支持 (7.5)</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-orange-400 font-semibold">nova</td>
-                            <td class="px-4 py-3">Rust DRM 驱动</td>
-                            <td class="px-4 py-3">Rust</td>
-                            <td class="px-4 py-3">早期开发</td>
-                            <td class="px-4 py-3">Linux 7.5 选择选项</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-purple-400 font-semibold">NVDRIVER</td>
-                            <td class="px-4 py-3">AI+Rust 开发</td>
-                            <td class="px-4 py-3">Rust</td>
-                            <td class="px-4 py-3">v0.2 测试</td>
-                            <td class="px-4 py-3">改进安装器, 硬件修复</td>
-                        </tr>
-                        <tr class="table-row-hover border-t border-slate-700">
-                            <td class="px-4 py-3 text-cyan-400 font-semibold">Open-IOV</td>
-                            <td class="px-4 py-3">vGPU 支持</td>
-                            <td class="px-4 py-3">-</td>
-                            <td class="px-4 py-3">1.0 预发布</td>
-                            <td class="px-4 py-3">未修改 NVIDIA 驱动栈实现 vGPU</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Driver ecosystem comparison -->
+            <div class="glass-card rounded-xl p-6 mb-6">
+                <h3 class="font-semibold text-green-300 mb-4"><i class="fas fa-layer-group mr-2"></i>Linux NVIDIA 驱动生态对比(Phoronix 12-21 评测数据)</h3>
+                <div class="overflow-x-auto">
+                    <table class="comparison-table text-sm">
+                        <thead>
+                            <tr>
+                                <th>驱动</th>
+                                <th>CUDA/OpenCL 计算性能(RTX 4080)</th>
+                                <th>显示输出</th>
+                                <th>Blackwell 支持</th>
+                                <th>来源</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-row-hover">
+                                <td class="text-green-400 font-medium">NVIDIA open kernel module 620.73.04</td>
+                                <td>基准(100%)</td>
+                                <td>完整</td>
+                                <td>正常</td>
+                                <td><a href="https://www.phoronix.com/review/nvdriver-benchmarks" target="_blank" class="ref-link">Phoronix</a></td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="text-purple-400 font-medium">NVDRIVER(AI+Rust 逆向,QuixiAI)</td>
+                                <td>与官方 open module 基本持平(搭配 NVIDIA 专有用户态)</td>
+                                <td class="text-red-400">无(HDMI/DP 均无输出)</td>
+                                <td class="text-red-400">RTX 5080 固件报错,放弃测试</td>
+                                <td><a href="https://www.phoronix.com/review/nvdriver-benchmarks" target="_blank" class="ref-link">Phoronix</a></td>
+                            </tr>
+                            <tr class="table-row-hover">
+                                <td class="text-blue-400 font-medium">Nouveau(Linux 7.4 + Mesa 26.3.2/Rusticl)</td>
+                                <td>OpenCL 吞吐约为 NVIDIA 的 1/10</td>
+                                <td>完整</td>
+                                <td>—</td>
+                                <td><a href="https://www.phoronix.com/review/nvdriver-benchmarks" target="_blank" class="ref-link">Phoronix</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
-        <!-- ==================== 趋势展望 SECTION ==================== -->
-        <section id="trends" class="section-block" style="display:none;">
+        <!-- ==================== TRENDS SECTION ==================== -->
+        <section id="trends" class="section-block hidden">
             <div class="flex items-center gap-3 mb-6">
-                <div class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center">
                     <i class="fas fa-chart-line text-white"></i>
                 </div>
-                <h2 class="text-lg font-bold text-emerald-400">趋势展望</h2>
+                <h2 class="text-lg font-bold text-green-400">趋势展望</h2>
             </div>
 
-            <div class="trend-card rounded-xl p-5 mb-4">
-                <div class="flex items-center gap-2 mb-3">
-                    <i class="fas fa-arrow-trend-up text-emerald-400 trend-arrow"></i>
-                    <h3 class="font-semibold text-emerald-300">短期趋势 (1-3 个月)</h3>
-                </div>
-                <div class="space-y-3 text-sm text-slate-400">
-                    <p><strong class="text-slate-300">1. CDMM 稳定性将是关注焦点:</strong> 驱动 620.85.02 将 CDMM 作为默认内存管理模式,但已报告多起内存映射/DMA 相关问题 (#1697, #1695, #1700)。预计后续 hotfix 将聚焦 CDMM 稳定性修复。</p>
-                    <p><strong class="text-slate-300">2. 621 分支 Vulkan 特性加速迭代:</strong> 621.73.03 → 04 → 07 的密集发布节奏(每周一个 beta)表明 NVIDIA 在加速 Vulkan 新特性开发。预计 621 分支将在 Q1 2027 进入 GA。</p>
-                    <p><strong class="text-slate-300">3. NVLink RPC 超时机制修复:</strong> Issue #1703 暴露的多 GPU NVLink 查询无超时死锁是典型的生产环境问题。预计将有 PR 添加 RPC 轮询超时机制。</p>
-                </div>
-            </div>
-
-            <div class="trend-card rounded-xl p-5 mb-4">
-                <div class="flex items-center gap-2 mb-3">
-                    <i class="fas fa-arrow-trend-up text-emerald-400 trend-arrow"></i>
-                    <h3 class="font-semibold text-emerald-300">中期趋势 (3-6 个月)</h3>
-                </div>
-                <div class="space-y-3 text-sm text-slate-400">
-                    <p><strong class="text-slate-300">1. 开源驱动生态多元化:</strong> nvidia-open / nouveau / nova / nvdriver 四足并进。Linux 7.5 内核将提供 nouveau/nova 选择选项,Open-IOV 1.0 将实现 vGPU 支持。NVIDIA 的 open kernel modules 正成为事实上的生产标准。</p>
-                    <p><strong class="text-slate-300">2. Vera Rubin + NVLink 6 准备期:</strong> 随着 Vera Rubin 平台进入样片阶段,open-gpu-kernel-modules 预计将在 2027 H1 开始集成 NVLink 6 和增强版 C2C 支持。驱动分支可能从 6xx 跳至 7xx。</p>
-                    <p><strong class="text-slate-300">3. 安全驱动架构演进:</strong> CVE-2026-47597 (容器提权至 root) 表明 GPU 驱动安全边界需要加强。预计 NVIDIA 将引入更严格的 IOMMU 隔离和内存隔离机制,CDMM 的 "Coherent" 设计可能为此铺路。</p>
-                </div>
-            </div>
-
-            <div class="trend-card rounded-xl p-5 mb-4">
-                <div class="flex items-center gap-2 mb-3">
-                    <i class="fas fa-lightbulb text-yellow-400"></i>
-                    <h3 class="font-semibold text-yellow-300">核心洞察</h3>
-                </div>
-                <div class="space-y-3 text-sm text-slate-400">
-                    <div class="highlight-box">
-                        <strong class="text-yellow-300">洞察 1: 内存管理范式转换期</strong>
-                        <p class="mt-2">从 NUMA onlining 到 CDMM (Coherent Driver-Based Memory Management),NVIDIA 正在重构 GPU 内存管理的核心架构。这一转换带来更好的内存一致性,但也引入了新的稳定性挑战(本周 4 个 MMU/Memory 相关 issue)。open-gpu-kernel-modules 的透明性使得这些问题能被社区快速发现和追踪。</p>
+            <!-- Timeline -->
+            <div class="trend-card rounded-xl p-6 mb-6">
+                <h3 class="font-semibold text-green-300 mb-4"><i class="fas fa-stream mr-2"></i>短期趋势(未来 1-2 周)</h3>
+                <div class="space-y-4">
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-code-branch text-white text-xs"></i>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">621 Vulkan beta 周更节奏或将延续</strong>
+                            <p class="text-slate-400 mt-1 text-sm">621.73.03(12-04)→ 621.73.04(12-11)→ 621.73.07(12-18)已连续三周更新;若节奏保持,下周应见 621.73.0x 新 tag。稳定版下一个 GA(620.9x 或 621 GA)时间待观察。</p>
+                        </div>
                     </div>
-                    <div class="highlight-box">
-                        <strong class="text-yellow-300">洞察 2: NVLink 从硬件走向软件定义</strong>
-                        <p class="mt-2">Issue #1703 的 RPC 轮询死锁揭示了 NVLink 不仅是硬件互连,更是软件协议栈。随着 NVLink 6 (Vera Rubin) 将带宽推至新高度,软件层面的超时管理、错误恢复、公平调度将变得更加关键。open-gpu-kernel-modules 为社区提供了审视和优化这一软件栈的窗口。</p>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-amber-500 to-amber-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-exclamation-triangle text-white text-xs"></i>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">620.85.02 稳定性报告值得持续跟踪</strong>
+                            <p class="text-slate-400 mt-1 text-sm">#1695(静默数据损坏)与 #1697(Oops/硬锁死)若在更多机型复现,可能推动 NVIDIA 在下一 GA 中修复;PR #1705/#1706 已给出候选修复方案。</p>
+                        </div>
                     </div>
-                    <div class="highlight-box">
-                        <strong class="text-yellow-300">洞察 3: 开源驱动的反向贡献价值</strong>
-                        <p class="mt-2">L4T clk consumer 泄漏修复从 open-gpu-kernel-modules 620.70.06 回填到专有驱动,展示了开源代码对 NVIDIA 整体驱动质量的正向反馈循环。这种 "开源发现 → 专有受益" 的模式将加速 NVIDIA 在数据中心市场的信任度建设。</p>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-eye text-white text-xs"></i>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">社区修复 PR 的合并前景待观察</strong>
+                            <p class="text-slate-400 mt-1 text-sm">本周 12 个新 PR 全部 Open、0 合并,符合该仓库一贯的社区 PR 低合并率。#1705/#1706(unmap 记账)与 #1710 系列(GPU 掉卡容错)质量较高且附实测,是最有希望影响后续官方版本的候选。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mid-term -->
+            <div class="trend-card rounded-xl p-6 mb-6">
+                <h3 class="font-semibold text-green-300 mb-4"><i class="fas fa-road mr-2"></i>中期趋势(1-3 个月)</h3>
+                <div class="space-y-4">
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold text-xs">1</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">GPU 热插拔/掉卡容错成为社区主线</strong>
+                            <p class="text-slate-400 mt-1 text-sm">#1688/#1707/#1708/#1709/#1710 五个 PR 系统性覆盖 Xid 79 后 uvm/nvkms/RM 的存活路径,叠加 #1707 的锁与调度确定性优化 — 社区正把"容错"从单点补丁推进为体系化改造。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold text-xs">2</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">第三方向开源驱动生态加速分化</strong>
+                            <p class="text-slate-400 mt-1 text-sm">NVDRIVER 计算接近平价但显示缺失,Nouveau 靠 GPFIFO 扩容(510→16382)补结构性短板 — 开源替代栈在计算侧逼近、显示侧仍落后,2027 年或见补齐显示输出的尝试。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold text-xs">3</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">NVLink 中板化走向极致形态</strong>
+                            <p class="text-slate-400 mt-1 text-sm">Vera Rubin NVL72 投产后,2027 规划中的 DSX POD 与 Kyber Galaxy(无缆 NVLink 中板卫星计算)显示 NVLink 互联从机柜内背板向"去线缆、可整体预装"方向演进;开源侧暂无对应驱动层面变化。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core insights -->
+            <div class="glass-card rounded-xl p-6">
+                <h3 class="font-semibold text-green-300 mb-4"><i class="fas fa-lightbulb mr-2"></i>核心洞察</h3>
+                <div class="space-y-4">
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">1</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">"仓库静默 + 社区高活跃"的反差结构固化</strong>
+                            <p class="text-slate-400 mt-1">main 分支本周零提交(快照式仓库常态),但社区单周产出 12 个新 issue 和 12 个新 PR。开源仓库实质上已演变为 NVIDIA 官方快照发布 + 社区问题追踪与修复方案孵化器的双层结构。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">2</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">虚存 unmap 记账 bug 家族迎来体系化修复提案</strong>
+                            <p class="text-slate-400 mt-1">上周 #1653 揭示的 sub-page unmap 问题本周升级:PR #1705/#1706 从 gpu_vaspace/btree/ResServ 三层记账与 sub-big-page 偏移规范化两个角度成对修复,关联 5 个历史 issue — 该 bug 家族可能已影响多个版本的 Vulkan 高压场景。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">3</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">620.85.02 作为"Latest 稳定版"正承受压力</strong>
+                            <p class="text-slate-400 mt-1">静默数据损坏(#1695)、Oops/硬锁死(#1697)、BAR2 探测失败(#1700)集中指向当前稳定版;SDC 级问题尤其值得数据完整性敏感的用户警惕,回滚 620.73.04 是当前已验证的规避方案。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-start">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">4</span>
+                        </div>
+                        <div>
+                            <strong class="text-slate-300">C2C 与 NVSwitch 在开源层继续静默,硬件叙事在机架与卫星</strong>
+                            <p class="text-slate-400 mt-1">NVLink-C2C 连续多周无开源代码变更(仅 GB10 #1358 持续活跃);本周硬件侧最大新闻是 Vera Rubin 全面投产与 2027 无缆 NVLink 中板规划(媒体转述的二手信息,需官方后续确认)。C2C 核心逻辑仍封闭在固件/BSP 层。</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -845,38 +928,35 @@
 
     </main>
 
-    <footer class="glass-card border-t border-slate-700 py-6 mt-12">
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="glass-card border-t border-slate-700 py-6">
         <div class="max-w-7xl mx-auto px-4 text-center text-sm text-slate-500">
-            <p>NVIDIA Open GPU Kernel 周报 | 生成日期: 2026-12-23</p>
-            <p class="mt-2">数据来源: GitHub (open-gpu-kernel-modules), NVIDIA Developer Blog, NVIDIA Data Center Docs, Phoronix, NVIDIA Developer Forums, The Register</p>
-            <p class="mt-1 text-xs">所有信息基于公开可查的源代码、Issue、Release Notes 和官方文档,引用链接可直接访问原始来源</p>
+            <p>Open GPU Kernel 周报 | 2026-12-16 ~ 2026-12-23</p>
+            <p class="mt-1">数据来源: <a href="https://github.com/NVIDIA/open-gpu-kernel-modules" target="_blank" class="ref-link">GitHub</a> | <a href="https://developer.nvidia.com/blog/" target="_blank" class="ref-link">NVIDIA Developer Blog</a> | <a href="https://forums.developer.nvidia.com/" target="_blank" class="ref-link">NVIDIA Forums</a> | <a href="https://www.phoronix.com/" target="_blank" class="ref-link">Phoronix</a> | Reddit | Hacker News</p>
+            <p class="mt-2 text-xs text-slate-600">Generated by QoderWork | All information from verifiable sources</p>
         </div>
     </footer>
 
     <script>
         function showTab(tabName) {
-            // Hide all sections
-            document.querySelectorAll('.section-block').forEach(s => s.style.display = 'none');
-            // Remove active from all tabs
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-            // Show selected section
-            document.getElementById(tabName).style.display = 'block';
-            // Activate selected tab
-            document.getElementById('tab-' + tabName).classList.add('active');
+            const sections = document.querySelectorAll('.section-block');
+            sections.forEach(s => s.classList.add('hidden'));
+            document.getElementById(tabName).classList.remove('hidden');
+
+            const tabs = document.querySelectorAll('nav button');
+            tabs.forEach(t => {
+                t.className = t.className.replace('tab-active', 'tab-inactive');
+            });
+            document.getElementById('tab-' + tabName).className = document.getElementById('tab-' + tabName).className.replace('tab-inactive', 'tab-active');
         }
 
-        function toggleDetail(id) {
-            const detail = document.getElementById('detail-' + id);
-            const icon = document.getElementById('icon-' + id);
-            if (detail.classList.contains('expanded')) {
-                detail.classList.remove('expanded');
-                icon.classList.remove('rotated');
-            } else {
-                detail.classList.add('expanded');
-                icon.classList.add('rotated');
-            }
+        function toggleDetail(header) {
+            const card = header.closest('.detail-card');
+            const detail = card.querySelector('.detail-section');
+            const icon = card.querySelector('.expand-icon');
+            detail.classList.toggle('open');
+            icon.classList.toggle('rotated');
         }
     </script>
-
 </body>
 </html>
